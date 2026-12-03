@@ -188,7 +188,7 @@ export function BucketCard({
 
   return (
     <div
-      className={`group relative rounded-2xl p-4 sm:p-4.5 border transition-all duration-300 flex flex-col justify-between overflow-hidden bg-card/90 backdrop-blur-md ${
+      className={`group relative rounded-2xl p-4 sm:p-4.5 border transition-all duration-300 flex flex-col justify-between min-w-0 bg-card/90 backdrop-blur-md ${
         bucket.isArchived
           ? 'border-border/50 opacity-60'
           : 'border-border/80 hover:border-primary/50 shadow-sm hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5'
@@ -196,7 +196,7 @@ export function BucketCard({
     >
       {/* Top Ambient Glow Edge */}
       <div
-        className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${typeInfo.topGradient}`}
+        className={`absolute top-0 left-2 right-2 h-1 rounded-t-full bg-gradient-to-r ${typeInfo.topGradient}`}
       />
 
       <div>

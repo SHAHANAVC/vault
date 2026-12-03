@@ -209,7 +209,7 @@ function LoginForm() {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-zinc-800/60 text-center">
+          <div className="mt-6 pt-6 border-t border-zinc-800/60 text-center space-y-2">
             <p className="text-xs text-zinc-400">
               Don&apos;t have an account yet?{' '}
               <Link
@@ -217,6 +217,15 @@ function LoginForm() {
                 className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
               >
                 Create a Vault account
+              </Link>
+            </p>
+            <p className="text-xs text-zinc-500">
+              New to Vault?{' '}
+              <Link
+                href="/guide"
+                className="text-zinc-300 hover:text-white underline underline-offset-2 font-medium transition-colors"
+              >
+                Read User Manual &amp; Walkthrough
               </Link>
             </p>
           </div>

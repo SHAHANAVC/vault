@@ -17,6 +17,7 @@ export function useAuthMe() {
     partner: { id: string; name: string; email: string } | null;
   }>({
     queryKey: ['authMe'],
+    retry: false,
     queryFn: async () => {
       const res = await fetch('/api/auth/me', { credentials: 'include' });
       if (!res.ok) {

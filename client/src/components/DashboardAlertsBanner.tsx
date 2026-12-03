@@ -63,16 +63,16 @@ export function DashboardAlertsBanner({
           key={`sf-${sf.bucketId}`}
           className="rounded-xl border border-negative/30 bg-negative/5 p-3 sm:p-3.5 text-foreground shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-in fade-in duration-200"
         >
-          <div className="flex items-start gap-2.5">
-            <div className="p-1.5 rounded-lg bg-negative/10 text-negative mt-0.5">
+          <div className="flex items-start gap-2.5 min-w-0 flex-1">
+            <div className="p-1.5 rounded-lg bg-negative/10 text-negative mt-0.5 shrink-0">
               <AlertTriangle className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-xs sm:text-sm text-foreground">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-xs sm:text-sm text-foreground break-words">
                   Shortfall Alert: {sf.bucketName}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-negative/20 text-negative font-bold">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-negative/20 text-negative font-bold whitespace-nowrap">
                   {sf.plansCount} {sf.plansCount === 1 ? 'plan' : 'plans'} due
                 </span>
               </div>
@@ -129,9 +129,9 @@ export function DashboardAlertsBanner({
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div
-                    className={`p-2 rounded-xl text-base ${
+                    className={`p-2 rounded-xl text-base shrink-0 ${
                       isOverdue
                         ? 'bg-negative/15 text-negative border border-negative/20'
                         : alert.isShortfall
@@ -143,16 +143,16 @@ export function DashboardAlertsBanner({
                   >
                     {isKuri ? <PiggyBank className="w-4 h-4" /> : <CreditCard className="w-4 h-4" />}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <Link
                         href={`/plans/${alert.planId}`}
-                        className="font-bold text-xs sm:text-sm text-foreground hover:text-primary transition-colors flex items-center gap-1 group"
+                        className="font-bold text-xs sm:text-sm text-foreground hover:text-primary transition-colors inline-flex items-center gap-1 group min-w-0"
                       >
-                        <span>{alert.planName}</span>
-                        <ArrowRight className="w-3 h-3 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                        <span className="truncate">{alert.planName}</span>
+                        <ArrowRight className="w-3 h-3 shrink-0 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
                       </Link>
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase font-sans">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase font-sans shrink-0">
                         {isKuri ? 'Kuri Chit' : 'EMI'}
                       </span>
                     </div>
@@ -169,15 +169,16 @@ export function DashboardAlertsBanner({
                 <button
                   type="button"
                   title="Dismiss for today"
+                  aria-label="Dismiss alert"
                   disabled={isDismissing}
                   onClick={() => handleDismiss(alert.planId)}
-                  className="text-muted hover:text-foreground p-1 rounded-md hover:bg-muted/10 transition-colors cursor-pointer"
+                  className="text-muted hover:text-foreground p-1.5 rounded-md hover:bg-muted/10 transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between border-t border-border/50 pt-2">
+              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/50 pt-2">
                 <div>
                   <span className="text-xs text-muted block">Installment Due</span>
                   <span className="text-base font-bold text-foreground">

@@ -315,8 +315,8 @@ export function TransactionModal({
   const destinationBucket = activeBuckets.find((b) => b.id === toBucketId);
 
   return (
-    <div className="fixed inset-0 z-50 flex sm:items-center items-end justify-center sm:p-4 p-0 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-lg bg-card text-card-foreground rounded-t-3xl sm:rounded-3xl shadow-2xl border border-border overflow-hidden my-0 sm:my-6 max-h-[92dvh] sm:max-h-[88vh] flex flex-col transition-all">
+    <div className="fixed inset-0 z-50 flex sm:items-center items-end justify-center sm:p-4 p-0 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-lg bg-card text-card-foreground rounded-t-3xl sm:rounded-3xl shadow-2xl border border-border overflow-hidden my-0 sm:my-6 max-h-[92dvh] sm:max-h-[88dvh] flex flex-col transition-all">
         {/* Mobile Pull Handle */}
         <div className="pt-2 pb-1 sm:hidden flex justify-center bg-card">
           <div className="w-12 h-1.5 rounded-full bg-muted/40" />
@@ -357,43 +357,43 @@ export function TransactionModal({
         {/* 3 Main Action Pills (Only shown when adding new transaction) */}
         {!editingTransaction && (
           <div className="p-3 sm:p-4 bg-muted/10 border-b border-border shrink-0">
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1 bg-card rounded-2xl border border-border shadow-xs">
+            <div className="grid grid-cols-3 gap-1 sm:gap-2 p-1 bg-card rounded-2xl border border-border shadow-xs">
               <button
                 type="button"
                 onClick={() => handleTabChange('income')}
-                className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center justify-center gap-1 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-w-0 whitespace-nowrap ${
                   activeTab === 'income'
                     ? 'bg-emerald-600 text-white shadow-sm'
                     : 'text-muted hover:text-foreground hover:bg-muted/10'
                 }`}
               >
-                <ArrowDownLeft className="w-4 h-4" />
+                <ArrowDownLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>+ Income</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleTabChange('expense')}
-                className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center justify-center gap-1 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-w-0 whitespace-nowrap ${
                   activeTab === 'expense'
                     ? 'bg-rose-600 text-white shadow-sm'
                     : 'text-muted hover:text-foreground hover:bg-muted/10'
                 }`}
               >
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>- Expense</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleTabChange('transfer')}
-                className={`flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-2 sm:px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center justify-center gap-1 py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer min-w-0 whitespace-nowrap ${
                   activeTab === 'transfer'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-muted hover:text-foreground hover:bg-muted/10'
                 }`}
               >
-                <ArrowRightLeft className="w-4 h-4" />
+                <ArrowRightLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>⇄ Transfer</span>
               </button>
             </div>
@@ -401,7 +401,7 @@ export function TransactionModal({
         )}
 
         {/* Form Body - Scrollable on mobile with keyboard open */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain flex-1 min-w-0">
           {submitError && (
             <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -704,16 +704,16 @@ export function TransactionModal({
           </div>
 
           {/* Date & Time */}
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <label className="text-xs font-bold text-muted uppercase tracking-wider block">
-              Date & Time
+              Date &amp; Time
             </label>
             <input
               type="datetime-local"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-base sm:text-xs focus:outline-hidden focus:border-primary"
+              className="w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-base sm:text-xs focus:outline-hidden focus:border-primary"
             />
           </div>
 

@@ -23,14 +23,13 @@ import {
   useArchiveBucket,
   useAuthMe,
 } from '../../lib/bucketHooks';
-import { ThemeToggle } from '../../components/ThemeToggle';
+import { AppNavbar } from '../../components/AppNavbar';
 import { BucketCard } from '../../components/BucketCard';
 import { BucketFormModal } from '../../components/BucketFormModal';
 import { AdjustmentModal } from '../../components/AdjustmentModal';
 import { TransactionModal } from '../../components/TransactionModal';
 import {
   Plus,
-  ArrowLeft,
   AlertTriangle,
   FolderOpen,
   Shield,
@@ -42,8 +41,6 @@ import {
   Wallet,
   Sparkles,
   ShieldCheck,
-  ArrowUpRight,
-  ArrowDownLeft,
 } from 'lucide-react';
 
 type FilterTab = 'all' | 'cash' | 'bank' | 'fixed_savings' | 'kuri' | 'gold_scheme' | 'loans';
@@ -261,61 +258,33 @@ export default function BucketsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Top Application Header */}
-      <header className="border-b border-border/70 bg-card/85 backdrop-blur-xl sticky top-0 z-20 transition-all">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="text-muted hover:text-foreground transition-colors flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg hover:bg-muted/10"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Dashboard</span>
-            </Link>
-            <span className="text-border/80">/</span>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-foreground tracking-tight text-sm sm:text-base">
-                Buckets & Funds
-              </span>
+    <div className="min-h-dvh bg-background text-foreground flex flex-col">
+      {/* Unified Responsive Navbar */}
+      <AppNavbar
+        primaryAction={{
+          label: 'Add Bucket',
+          mobileLabel: 'Bucket',
+          onClick: handleOpenCreate,
+        }}
+      />
+
+      {/* Main Body */}
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 sm:pb-10 flex-1 w-full space-y-6 min-w-0">
+        {/* Banner Title & Description */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5 flex-wrap">
+              <span>Financial Buckets</span>
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold">
                 {buckets.length} Active
               </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Upgraded Theme Toggle with Text Labels & Clear Tooltips */}
-            <ThemeToggle />
-
-            {/* Prominent Gradient Create Button */}
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-semibold text-xs tracking-wide transition-all duration-200 shadow-sm shadow-teal-500/25 hover:shadow-md hover:shadow-teal-500/35 flex items-center gap-1.5 cursor-pointer active:scale-95"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span className="hidden sm:inline">Add Bucket</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Body */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full space-y-7">
-        {/* Banner Title & Description */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
-              <span>Financial Buckets</span>
-              <Sparkles className="w-5 h-5 text-primary" />
             </h1>
             <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl leading-relaxed">
-              Organize cash, bank accounts, community kuri funds, and loan commitments with strict ledger isolation and partner privacy.
+              Organize cash, bank accounts, community kuri funds, fixed savings, and loan commitments with strict ledger isolation and partner privacy.
             </p>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-muted cursor-pointer select-none self-start sm:self-auto px-3 py-1.5 rounded-xl bg-card border border-border/70 hover:border-border transition-colors">
+          <label className="flex items-center gap-2 text-xs text-muted cursor-pointer select-none self-start sm:self-auto px-3 py-2 rounded-xl bg-card border border-border/70 hover:border-border transition-colors shrink-0">
             <input
               type="checkbox"
               checked={includeArchived}
@@ -329,14 +298,14 @@ export default function BucketsPage() {
         {/* Global Feedback Banner */}
         {feedbackError && (
           <div className="p-3.5 rounded-xl bg-negative/10 border border-negative/20 text-negative text-xs flex items-start justify-between gap-3 animate-in fade-in">
-            <div className="flex items-start gap-2">
+            <div className="flex items-start gap-2 min-w-0">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{feedbackError}</span>
+              <span className="break-words">{feedbackError}</span>
             </div>
             <button
               type="button"
               onClick={() => setFeedbackError(null)}
-              className="text-negative hover:underline font-semibold text-[11px] cursor-pointer"
+              className="text-negative hover:underline font-semibold text-[11px] cursor-pointer shrink-0"
             >
               Dismiss
             </button>
@@ -345,15 +314,15 @@ export default function BucketsPage() {
 
         {/* Portfolio Overview KPI Cards */}
         {!isLoading && buckets.length > 0 && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* Net Total Card */}
-            <div className="p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all">
+            <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-500 to-emerald-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
                 <span>Net Portfolio</span>
-                <Wallet className="w-4 h-4 text-primary" />
+                <Wallet className="w-4 h-4 text-primary shrink-0" />
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight">
+              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
                 {formatINR(metrics.netTotal)}
               </div>
               <div className="text-[11px] text-muted mt-1">
@@ -366,42 +335,42 @@ export default function BucketsPage() {
             </div>
 
             {/* Liquid Funds Card */}
-            <div className="p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all">
+            <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
                 <span>Liquid Funds</span>
-                <Landmark className="w-4 h-4 text-cyan-500" />
+                <Landmark className="w-4 h-4 text-cyan-500 shrink-0" />
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight">
+              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
                 {formatINR(metrics.liquid)}
               </div>
-              <div className="text-[11px] text-muted mt-1">Cash & bank balances</div>
+              <div className="text-[11px] text-muted mt-1">Cash &amp; bank balances</div>
             </div>
 
             {/* Locked Reserves & Kuri Card */}
-            <div className="p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all">
+            <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-amber-500 to-yellow-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
-                <span>Locked Reserves & Kuri</span>
-                <ShieldCheck className="w-4 h-4 text-amber-500" />
+                <span>Locked Reserves &amp; Kuri</span>
+                <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight">
+              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
                 {formatINR(metrics.kuri + metrics.goldScheme + metrics.fixedSavings)}
               </div>
-              <div className="text-[11px] text-muted mt-1">Chit funds & fixed reserves</div>
+              <div className="text-[11px] text-muted mt-1">Chit funds &amp; fixed reserves</div>
             </div>
 
             {/* Receivables & Debt */}
-            <div className="p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all">
+            <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-indigo-500 to-rose-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
-                <span>Receivables & Loans</span>
-                <ArrowUpDown className="w-4 h-4 text-indigo-400" />
+                <span>Receivables &amp; Loans</span>
+                <ArrowUpDown className="w-4 h-4 text-indigo-400 shrink-0" />
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight">
+              <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
                 {formatINR(metrics.loansGiven - metrics.loansTaken)}
               </div>
-              <div className="text-[11px] text-muted mt-1 flex items-center gap-1.5">
+              <div className="text-[11px] text-muted mt-1 flex items-center gap-1.5 flex-wrap">
                 <span className="text-emerald-500">+{formatINR(metrics.loansGiven)}</span>
                 <span>/</span>
                 <span className="text-rose-500">-{formatINR(metrics.loansTaken)}</span>
@@ -411,14 +380,14 @@ export default function BucketsPage() {
         )}
 
         {/* Owner Scope Selector & Type Filter Tabs */}
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           {/* Owner Filter Pills: My Buckets first (default), Partner's second, All Accounts last */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex p-1 bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+            <div className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl shadow-2xs">
               <button
                 type="button"
                 onClick={() => setOwnerFilter('mine')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   ownerFilter === 'mine'
                     ? 'bg-emerald-500 text-white shadow-xs font-bold'
                     : 'text-muted hover:text-foreground'
@@ -438,7 +407,7 @@ export default function BucketsPage() {
                 <button
                   type="button"
                   onClick={() => setOwnerFilter('partner')}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     ownerFilter === 'partner'
                       ? 'bg-blue-500 text-white shadow-xs font-bold'
                       : 'text-muted hover:text-foreground'
@@ -458,7 +427,7 @@ export default function BucketsPage() {
               <button
                 type="button"
                 onClick={() => setOwnerFilter('all')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   ownerFilter === 'all'
                     ? 'bg-primary text-background shadow-xs font-bold'
                     : 'text-muted hover:text-foreground'
@@ -481,7 +450,7 @@ export default function BucketsPage() {
           </div>
 
           {/* Filter Segmented Tabs with Counters */}
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-card/90 backdrop-blur-md border border-border/70 overflow-x-auto shadow-xs">
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-card/90 backdrop-blur-md border border-border/70 max-w-full overflow-x-auto no-scrollbar shadow-xs">
             {FILTER_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.key;
@@ -491,7 +460,7 @@ export default function BucketsPage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'bg-primary text-background shadow-xs font-bold'
                       : 'text-muted hover:text-foreground hover:bg-muted/10'

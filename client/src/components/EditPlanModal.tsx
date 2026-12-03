@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { formatINR, PublicPlan, UpdatePlanInput } from '@vault/shared';
 import { useUpdatePlan } from '../lib/planHooks';
 import { useBuckets } from '../lib/bucketHooks';
-import { X, Calendar, Wallet, AlertCircle, Edit2 } from 'lucide-react';
+import { X, AlertCircle, Edit2 } from 'lucide-react';
 
 interface EditPlanModalProps {
   plan: PublicPlan | null;
@@ -33,8 +33,12 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
 
   const canEditTerms = plan ? plan.paidInstallments === 0 : false;
 
-  useEffect(() => {
-    if (plan) {
+  const [syncedKey, setSyncedKey] = useState<string>('');
+  const syncKey = isOpen && plan ? `${plan.id}:${plan.name}:${plan.dueDay}:${plan.monthlyAmount}` : '';
+
+  if (syncKey !== syncedKey) {
+    setSyncedKey(syncKey);
+    if (plan && isOpen) {
       setName(plan.name || '');
       setNote(plan.note || '');
       setDueDay(plan.dueDay ? plan.dueDay.toString() : '5');
@@ -46,7 +50,7 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
       setTotalRupees(plan.totalAmount ? (plan.totalAmount / 100).toString() : '');
       setApiError(null);
     }
-  }, [plan, payingBuckets]);
+  }
 
   if (!isOpen || !plan) return null;
 

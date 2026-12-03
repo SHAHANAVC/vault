@@ -213,12 +213,12 @@ export function TransactionsFilterBar({ onClear }: TransactionsFilterBarProps) {
 
       {/* Quick Member / Owner Filter Pills */}
       {partner && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-border/40">
-          <div className="inline-flex p-1 bg-background border border-border rounded-xl shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-border/40 min-w-0">
+          <div className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 bg-background border border-border rounded-xl shadow-2xs self-start">
             <button
               type="button"
               onClick={() => updateQuery({ createdBy: 'me', page: '1' })}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 (searchParams.get('createdBy') || 'me') === 'me'
                   ? 'bg-emerald-600 text-white shadow-xs font-bold'
                   : 'text-muted hover:text-foreground'
@@ -230,7 +230,7 @@ export function TransactionsFilterBar({ onClear }: TransactionsFilterBarProps) {
             <button
               type="button"
               onClick={() => updateQuery({ createdBy: 'partner', page: '1' })}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 searchParams.get('createdBy') === 'partner'
                   ? 'bg-purple-600 text-white shadow-xs font-bold'
                   : 'text-muted hover:text-foreground'
@@ -242,7 +242,7 @@ export function TransactionsFilterBar({ onClear }: TransactionsFilterBarProps) {
             <button
               type="button"
               onClick={() => updateQuery({ createdBy: 'all', page: '1' })}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 searchParams.get('createdBy') === 'all'
                   ? 'bg-primary text-primary-foreground shadow-xs font-bold'
                   : 'text-muted hover:text-foreground'
@@ -343,12 +343,12 @@ export function TransactionsFilterBar({ onClear }: TransactionsFilterBarProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           {/* Date Range with Quick Chips */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-[11px] font-semibold text-muted uppercase tracking-wider">
                 Date Range
               </label>
               {/* Quick Chips */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleQuickDate('this_month')}
@@ -373,18 +373,18 @@ export function TransactionsFilterBar({ onClear }: TransactionsFilterBarProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="date"
                 value={searchParams.get('fromDate') || ''}
                 onChange={(e) => updateQuery({ fromDate: e.target.value || null, page: '1' })}
-                className="w-full px-2.5 py-1.5 bg-background border border-border rounded-xl text-xs text-foreground"
+                className="w-full min-w-0 px-2.5 py-1.5 bg-background border border-border rounded-xl text-xs text-foreground"
               />
               <input
                 type="date"
                 value={searchParams.get('toDate') || ''}
                 onChange={(e) => updateQuery({ toDate: e.target.value || null, page: '1' })}
-                className="w-full px-2.5 py-1.5 bg-background border border-border rounded-xl text-xs text-foreground"
+                className="w-full min-w-0 px-2.5 py-1.5 bg-background border border-border rounded-xl text-xs text-foreground"
               />
             </div>
           </div>

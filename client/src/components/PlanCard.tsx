@@ -86,7 +86,7 @@ export function PlanCard({
 
   return (
     <div
-      className={`rounded-3xl border p-5 transition-all duration-200 bg-card flex flex-col justify-between shadow-2xs hover:shadow-md ${
+      className={`rounded-3xl border p-4 sm:p-5 transition-all duration-200 bg-card flex flex-col justify-between shadow-2xs hover:shadow-md min-w-0 ${
         isCompleted
           ? 'border-positive/30 bg-positive/2'
           : isOverdue
@@ -94,12 +94,12 @@ export function PlanCard({
           : 'border-border hover:border-primary/40'
       }`}
     >
-      <div>
+      <div className="min-w-0">
         {/* Header Badges */}
-        <div className="flex items-start justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-start justify-between gap-2 mb-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
-              className={`p-2.5 rounded-2xl border text-base flex items-center justify-center ${
+              className={`p-2 sm:p-2.5 rounded-2xl border text-base flex items-center justify-center shrink-0 ${
                 isGoldScheme
                   ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-600 dark:text-yellow-400'
                   : isKuri
@@ -115,24 +115,24 @@ export function PlanCard({
                 <CreditCard className="w-5 h-5" />
               )}
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <Link
                 href={`/plans/${plan.id}`}
-                className="font-bold text-base text-foreground hover:text-primary transition-colors flex items-center gap-1 group"
+                className="font-bold text-sm sm:text-base text-foreground hover:text-primary transition-colors flex items-center gap-1 group min-w-0"
               >
-                <span>{plan.name}</span>
-                <ChevronRight className="w-4 h-4 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                <span className="truncate">{plan.name}</span>
+                <ChevronRight className="w-4 h-4 shrink-0 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
               </Link>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-sans uppercase">
+              <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-sans uppercase shrink-0">
                   {isGoldScheme ? 'Gold Scheme' : isKuri ? 'Kuri Chit' : 'EMI Plan'}
                 </span>
                 {plan.jewellerName && (
-                  <span className="text-[10px] font-medium text-muted bg-muted/10 px-1.5 py-0.5 rounded-md border border-border/40">
+                  <span className="text-[10px] font-medium text-muted bg-muted/10 px-1.5 py-0.5 rounded-md border border-border/40 truncate max-w-[120px]">
                     {plan.jewellerName}
                   </span>
                 )}
-                <span className="text-[10px] text-muted flex items-center gap-1">
+                <span className="text-[10px] text-muted flex items-center gap-1 shrink-0">
                   {plan.visibility === 'shared' ? (
                     <Eye className="w-3 h-3 text-primary" />
                   ) : (
@@ -145,30 +145,32 @@ export function PlanCard({
           </div>
 
           {/* Status Badge */}
-          {isCompleted ? (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-positive/15 text-positive border border-positive/20">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Completed</span>
-            </span>
-          ) : isCancelled ? (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-muted/20 text-muted">
-              Cancelled
-            </span>
-          ) : isOverdue ? (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-negative/15 text-negative border border-negative/20 animate-pulse">
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Overdue</span>
-            </span>
-          ) : isDueSoon ? (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Due Soon</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-muted/10 text-muted border border-border">
-              <span>Upcoming</span>
-            </span>
-          )}
+          <div className="shrink-0">
+            {isCompleted ? (
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-positive/15 text-positive border border-positive/20 whitespace-nowrap">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Completed</span>
+              </span>
+            ) : isCancelled ? (
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-muted/20 text-muted whitespace-nowrap">
+                Cancelled
+              </span>
+            ) : isOverdue ? (
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-negative/15 text-negative border border-negative/20 animate-pulse whitespace-nowrap">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>Overdue</span>
+              </span>
+            ) : isDueSoon ? (
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 whitespace-nowrap">
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                <span>Due Soon</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-muted/10 text-muted border border-border whitespace-nowrap">
+                <span>Upcoming</span>
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Note if present */}

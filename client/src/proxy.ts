@@ -12,6 +12,7 @@ export function proxy(request: NextRequest) {
 
   const isAuthRoute = pathname === '/login' || pathname === '/register';
   const isInviteRoute = pathname.startsWith('/invite');
+  const isPublicPage = pathname === '/' || pathname === '/guide';
   const isPublicApi =
     pathname.startsWith('/api') ||
     pathname.startsWith('/_next') ||
@@ -21,17 +22,15 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // If user is authenticated and tries to visit /login or /register, redirect to dashboard
+  // If user is authenticated and tries to visit /login or /register, redirect to dashboard home
   if (token && isAuthRoute) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
-  // If user is NOT authenticated and attempts to access protected routes, redirect to login
-  if (!token && !isAuthRoute && !isInviteRoute) {
+  // Allow public landing/manual routes (/ and /guide) and invite links without forcing login redirect
+  if (!token && !isAuthRoute && !isInviteRoute && !isPublicPage) {
     const loginUrl = new URL('/login', request.url);
-    if (pathname !== '/') {
-      loginUrl.searchParams.set('redirect', pathname);
-    }
+    loginUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(loginUrl);
   }
 

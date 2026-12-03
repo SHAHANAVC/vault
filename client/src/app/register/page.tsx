@@ -264,7 +264,7 @@ function RegisterForm() {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-zinc-800/60 text-center">
+          <div className="mt-6 pt-6 border-t border-zinc-800/60 text-center space-y-2">
             <p className="text-xs text-zinc-400">
               Already have an account?{' '}
               <Link
@@ -272,6 +272,15 @@ function RegisterForm() {
                 className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
               >
                 Sign in to your Vault
+              </Link>
+            </p>
+            <p className="text-xs text-zinc-500">
+              Not sure how Vault works?{' '}
+              <Link
+                href="/guide"
+                className="text-zinc-300 hover:text-white underline underline-offset-2 font-medium transition-colors"
+              >
+                Read User Manual &amp; Walkthrough
               </Link>
             </p>
           </div>

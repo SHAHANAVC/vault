@@ -17,27 +17,17 @@
  */
 
 import React, { Suspense, useState, useMemo } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   TransactionQueryInput,
   TransactionType,
-  TransactionStatus,
 } from '@vault/shared';
 import { useAuthMe, useBuckets } from '../../lib/bucketHooks';
-import { ThemeToggle } from '../../components/ThemeToggle';
+import { AppNavbar } from '../../components/AppNavbar';
 import { TransactionsFilterBar } from '../../components/TransactionsFilterBar';
 import { TransactionsList } from '../../components/TransactionsList';
 import { TransactionModal } from '../../components/TransactionModal';
-import {
-  ArrowLeft,
-  LayoutDashboard,
-  Layers,
-  Plus,
-  Receipt,
-  Sparkles,
-  Split,
-} from 'lucide-react';
+import { Receipt } from 'lucide-react';
 
 function TransactionsContent() {
   const router = useRouter();
@@ -101,101 +91,45 @@ function TransactionsContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-border bg-card/80 backdrop-blur-md px-4 sm:px-6 py-3.5 transition-colors">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="p-2 -ml-2 rounded-xl text-muted hover:text-foreground hover:bg-muted/10 transition-colors"
-              title="Return to Dashboard"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-primary/10 text-primary rounded-xl">
-                <Receipt className="w-5 h-5" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
-                  Transactions
-                </h1>
-                <p className="text-xs text-muted hidden sm:block">
-                  Ledger of all household cash flows, transfers and splits
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/dashboard"
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium text-foreground hover:bg-muted/10 transition-colors"
-            >
-              <LayoutDashboard className="w-4 h-4 text-primary" />
-              Dashboard
-            </Link>
-
-            <Link
-              href="/buckets"
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium text-foreground hover:bg-muted/10 transition-colors"
-            >
-              <Layers className="w-4 h-4 text-primary" />
-              Buckets
-            </Link>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setModalMode('income');
-                  setModalOpen(true);
-                }}
-                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Income</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setModalMode('expense');
-                  setModalOpen(true);
-                }}
-                className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs flex items-center gap-1 transition-all cursor-pointer"
-              >
-                <span>- Expense</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setModalMode('transfer');
-                  setModalOpen(true);
-                }}
-                className="hidden sm:flex px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs items-center gap-1 transition-all cursor-pointer"
-              >
-                <span>⇄ Transfer</span>
-              </button>
-            </div>
-
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+    <div className="min-h-dvh bg-background text-foreground flex flex-col">
+      {/* Unified Top Navbar + Mobile Bottom Dock */}
+      <AppNavbar
+        onOpenIncome={() => {
+          setModalMode('income');
+          setModalOpen(true);
+        }}
+        onOpenExpense={() => {
+          setModalMode('expense');
+          setModalOpen(true);
+        }}
+        onOpenTransfer={() => {
+          setModalMode('transfer');
+          setModalOpen(true);
+        }}
+      />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-10 space-y-5 min-w-0">
+        {/* Page Heading */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
+              <Receipt className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+              <span>Transactions Ledger</span>
+            </h1>
+            <p className="text-xs text-muted mt-0.5">
+              Search and filter all household income, expenses, transfers and splits
+            </p>
+          </div>
+        </div>
+
         {/* Filter Controls Bar */}
-        <section aria-label="Transaction filters">
+        <section aria-label="Transaction filters" className="min-w-0">
           <TransactionsFilterBar onClear={handleClearFilters} />
         </section>
 
         {/* Transactions List with Server Pagination */}
-        <section aria-label="Transaction records list">
+        <section aria-label="Transaction records list" className="min-w-0">
           <TransactionsList
             currentUserId={currentUserId}
             query={query}
@@ -213,35 +147,6 @@ function TransactionsContent() {
           />
         </section>
       </main>
-
-      {/* Mobile Floating Action Button (FAB) */}
-      <div className="sm:hidden fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setModalMode('split-income');
-            setModalOpen(true);
-          }}
-          className="w-12 h-12 rounded-full bg-card border border-border text-foreground shadow-lg flex items-center justify-center hover:bg-muted/10 transition-transform active:scale-95"
-          title="Split Salary"
-          aria-label="Split Salary"
-        >
-          <Split className="w-5 h-5 text-primary" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setModalMode('single');
-            setModalOpen(true);
-          }}
-          className="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-xl flex items-center justify-center hover:bg-primary/90 transition-transform active:scale-95"
-          title="Add Transaction"
-          aria-label="Add Transaction"
-        >
-          <Plus className="w-6 h-6" />
-        </button>
-      </div>
 
       {/* Transaction Modal */}
       <TransactionModal

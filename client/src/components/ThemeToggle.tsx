@@ -51,7 +51,7 @@ export function ThemeToggle() {
             title={opt.tooltip}
           >
             <Icon className="w-3.5 h-3.5 transition-transform duration-200" />
-            <span className="hidden sm:inline text-[11px]">{opt.label}</span>
+            <span className="hidden xl:inline text-[11px]">{opt.label}</span>
           </button>
         );
       })}

@@ -39,7 +39,7 @@ import {
   useArchiveBucket,
   useAuthMe,
 } from '../../lib/bucketHooks';
-import { ThemeToggle } from '../../components/ThemeToggle';
+import { AppNavbar } from '../../components/AppNavbar';
 import { BucketCard } from '../../components/BucketCard';
 import { BucketFormModal } from '../../components/BucketFormModal';
 import { AdjustmentModal } from '../../components/AdjustmentModal';
@@ -287,122 +287,65 @@ export default function DashboardPage() {
   }, [householdLiquidTotal, householdLockedSavingsTotal, householdLoansTotal]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-card/80 backdrop-blur-md px-4 sm:px-6 py-3.5 transition-colors">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-sm">
-              <PiggyBank className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-foreground">
-                  Vault Dashboard
-                </h1>
-                {partnerName && (
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[11px] font-medium">
-                    <ShieldCheck className="w-3 h-3" />
-                    with {partnerName}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-muted">
-                Collaborative cash flow, bucket balances & monthly analytics
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/transactions"
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium text-foreground hover:bg-muted/10 transition-colors"
-            >
-              <Receipt className="w-4 h-4 text-primary" />
-              Transactions
-            </Link>
-
-            <Link
-              href="/buckets"
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium text-foreground hover:bg-muted/10 transition-colors"
-            >
-              <Layers className="w-4 h-4 text-primary" />
-              Buckets
-            </Link>
-
-            <Link
-              href="/plans"
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium text-foreground hover:bg-muted/10 transition-colors"
-            >
-              <Calendar className="w-4 h-4 text-primary" />
-              Plans & EMI
-            </Link>
-
-            <div className="hidden sm:flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedBucketForTx(null);
-                  setTxModalMode('single');
-                  setTxModalOpen(true);
-                }}
-                className="px-3.5 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 shadow-sm flex items-center gap-1.5 transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                Record Tx
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setTxModalMode('split-income');
-                  setTxModalOpen(true);
-                }}
-                className="px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5 text-primary text-xs font-semibold hover:bg-primary/10 transition-all flex items-center gap-1.5"
-                title="Split salary across buckets"
-              >
-                <Split className="w-4 h-4" />
-                Split Salary
-              </button>
-            </div>
-
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+    <div className="min-h-dvh bg-background text-foreground flex flex-col">
+      {/* Unified Responsive Top Navbar + Mobile Bottom Dock */}
+      <AppNavbar
+        primaryAction={{
+          label: 'Record Tx',
+          mobileLabel: 'Record',
+          onClick: () => {
+            setSelectedBucketForTx(null);
+            setTxModalMode('single');
+            setTxModalOpen(true);
+          },
+        }}
+        secondaryAction={{
+          label: 'Split Salary',
+          onClick: () => {
+            setTxModalMode('split-income');
+            setTxModalOpen(true);
+          },
+        }}
+      />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3.5 sm:p-5 space-y-4">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-10 space-y-5 min-w-0">
         {/* Live Phase 7 EMI & Kuri Alerts & Shortfalls */}
-        <DashboardAlertsBanner />
+        <DashboardAlertsBanner
+          onOpenTransfer={(data) => {
+            setTxModalMode('transfer');
+            setTxModalOpen(true);
+          }}
+        />
 
         {/* Top Controls: View Scope Toggle & Month Selector */}
-        <section className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 pb-1">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto justify-between md:justify-start">
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-                Financial Overview
-              </h2>
+        <section className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 pb-1 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto justify-between md:justify-start min-w-0">
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-foreground truncate">
+                Financial Analytics
+              </h1>
               <p className="text-xs text-muted">
                 Reporting period: {formatMonthLabel(selectedMonth)}
+                {partnerName ? ` • Household with ${partnerName}` : ''}
               </p>
             </div>
 
             {/* Segmented Scope Toggle: My Finances vs Family Overview */}
-            <div className="inline-flex p-1 bg-muted/20 border border-border rounded-2xl shadow-2xs self-start sm:self-auto">
+            <div className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 bg-muted/20 border border-border rounded-2xl shadow-2xs self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => {
                   setViewScope('personal');
                   setBucketFilter('mine');
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   viewScope === 'personal'
                     ? 'bg-card text-foreground shadow-xs border border-border/80'
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                <Wallet className="w-3.5 h-3.5 text-emerald-500" />
+                <Wallet className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>My Finances</span>
               </button>
               <button
@@ -411,38 +354,38 @@ export default function DashboardPage() {
                   setViewScope('household');
                   setBucketFilter('all');
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   viewScope === 'household'
                     ? 'bg-card text-foreground shadow-xs border border-border/80'
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                <Users className="w-3.5 h-3.5 text-blue-500" />
+                <Users className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                 <span>Family Overview</span>
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-card border border-border p-1 rounded-xl shadow-2xs self-end md:self-auto">
+          <div className="flex items-center gap-1.5 bg-card border border-border p-1 rounded-xl shadow-2xs self-start sm:self-end md:self-auto">
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => offsetMonth(m, -1))}
-              className="p-1 rounded-lg text-muted hover:text-foreground hover:bg-muted/10 transition-colors cursor-pointer"
+              className="p-1.5 sm:p-1 rounded-lg text-muted hover:text-foreground hover:bg-muted/10 transition-colors cursor-pointer"
               title="Previous Month"
               aria-label="Previous Month"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-1.5 px-2 text-xs font-semibold text-foreground">
-              <Calendar className="w-3.5 h-3.5 text-primary" />
+            <div className="flex items-center gap-1.5 px-2 text-xs font-semibold text-foreground whitespace-nowrap">
+              <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
               <span>{formatMonthLabel(selectedMonth)}</span>
             </div>
 
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => offsetMonth(m, 1))}
-              className="p-1 rounded-lg text-muted hover:text-foreground hover:bg-muted/10 transition-colors cursor-pointer"
+              className="p-1.5 sm:p-1 rounded-lg text-muted hover:text-foreground hover:bg-muted/10 transition-colors cursor-pointer"
               title="Next Month"
               aria-label="Next Month"
             >
@@ -453,7 +396,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setSelectedMonth(currentISTMonth)}
-                className="ml-1 px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/10 rounded-md transition-colors cursor-pointer"
+                className="ml-1 px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/10 rounded-md transition-colors cursor-pointer whitespace-nowrap"
               >
                 Today
               </button>
@@ -759,11 +702,11 @@ export default function DashboardPage() {
               </div>
 
               {/* Bucket Owner Filter Pills */}
-              <div className="inline-flex p-0.5 bg-muted/20 border border-border rounded-xl">
+              <div className="inline-flex max-w-full overflow-x-auto no-scrollbar p-0.5 bg-muted/20 border border-border rounded-xl">
                 <button
                   type="button"
                   onClick={() => setBucketFilter('mine')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     bucketFilter === 'mine'
                       ? 'bg-card text-emerald-600 dark:text-emerald-400 shadow-xs font-bold'
                       : 'text-muted hover:text-foreground'
@@ -775,7 +718,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setBucketFilter('partner')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       bucketFilter === 'partner'
                         ? 'bg-card text-blue-600 dark:text-blue-400 shadow-xs font-bold'
                         : 'text-muted hover:text-foreground'
@@ -787,7 +730,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setBucketFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     bucketFilter === 'all'
                       ? 'bg-card text-foreground shadow-xs font-bold'
                       : 'text-muted hover:text-foreground'
@@ -892,9 +835,9 @@ export default function DashboardPage() {
         </section>
 
         {/* Visual Charts: 6-Month Income vs Expense Bar Chart & Category Donut */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 min-w-0">
           {/* 6-Month Trend Bar Chart */}
-          <div className="lg:col-span-2 p-5 rounded-3xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-4">
+          <div className="lg:col-span-2 p-4 sm:p-5 rounded-3xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-primary" />
@@ -1003,7 +946,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Expense by Category Donut Chart */}
-          <div className="p-5 rounded-3xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-4">
+          <div className="p-4 sm:p-5 rounded-3xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <PieChartIcon className="w-4 h-4 text-primary" />
@@ -1220,36 +1163,6 @@ export default function DashboardPage() {
           )}
         </section>
       </main>
-
-      {/* Mobile Floating Action Button (FAB) */}
-      <div className="sm:hidden fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setTxModalMode('split-income');
-            setTxModalOpen(true);
-          }}
-          className="w-12 h-12 rounded-full bg-card border border-border text-foreground shadow-lg flex items-center justify-center hover:bg-muted/10 transition-transform active:scale-95"
-          title="Split Salary"
-          aria-label="Split Salary"
-        >
-          <Split className="w-5 h-5 text-primary" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedBucketForTx(null);
-            setTxModalMode('single');
-            setTxModalOpen(true);
-          }}
-          className="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-xl flex items-center justify-center hover:bg-primary/90 transition-transform active:scale-95"
-          title="Record Transaction"
-          aria-label="Record Transaction"
-        >
-          <Plus className="w-6 h-6" />
-        </button>
-      </div>
 
       {/* Transaction Modal */}
       <TransactionModal

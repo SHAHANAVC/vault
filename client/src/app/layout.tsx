@@ -9,8 +9,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#F7F8FA' },
     { media: '(prefers-color-scheme: dark)', color: '#0B0F14' },
@@ -34,7 +33,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className="h-full antialiased"
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+      <body className="min-h-dvh flex flex-col bg-background text-foreground selection:bg-primary/20 selection:text-primary">
         <AppProviders>
           {children}
         </AppProviders>

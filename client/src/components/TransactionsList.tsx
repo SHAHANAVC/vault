@@ -81,19 +81,19 @@ function SplitGroupLines({
       {lines.map((line) => (
         <div
           key={line.id}
-          className="flex items-center justify-between p-2.5 rounded-xl bg-background border border-border text-xs"
+          className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-background border border-border text-xs min-w-0"
         >
-          <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-            <span className="font-semibold text-foreground">
+          <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
+            <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+            <span className="font-semibold text-foreground break-words">
               {line.toBucketName || line.fromBucketName || 'Protected Allocation'}
             </span>
-            {line.purpose && <span className="text-muted">({line.purpose})</span>}
+            {line.purpose && <span className="text-muted break-words">({line.purpose})</span>}
             {line.isMasked && (
-              <span className="text-[10px] text-purple-500 font-medium">(Private)</span>
+              <span className="text-[10px] text-purple-500 font-medium shrink-0">(Private)</span>
             )}
           </div>
-          <div className="font-bold tabular-nums text-foreground">
+          <div className="font-bold tabular-nums text-foreground shrink-0 whitespace-nowrap">
             {line.isMasked ? '—' : formatINR(line.amount)}
           </div>
         </div>
@@ -330,17 +330,17 @@ export function TransactionsList({
           return (
             <div
               key={tx.id}
-              className={`p-4 rounded-2xl border transition-all ${
+              className={`p-3.5 sm:p-4 rounded-2xl border transition-all min-w-0 ${
                 isVoided
                   ? 'bg-card/40 border-border/40 opacity-70'
                   : 'bg-card border-border hover:shadow-xs'
               }`}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0">
                 {/* Left: Icon & Meta */}
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                   <div
-                    className={`p-2.5 rounded-xl shrink-0 ${
+                    className={`p-2 sm:p-2.5 rounded-xl shrink-0 ${
                       tx.type === 'income'
                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
                         : tx.type === 'expense'
@@ -350,15 +350,15 @@ export function TransactionsList({
                         : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
                     }`}
                   >
-                    {tx.type === 'income' && <ArrowDownLeft className="w-5 h-5" />}
-                    {tx.type === 'expense' && <ArrowUpRight className="w-5 h-5" />}
-                    {tx.type === 'transfer' && <ArrowRightLeft className="w-5 h-5" />}
-                    {tx.type === 'adjustment' && <SlidersHorizontal className="w-5 h-5" />}
+                    {tx.type === 'income' && <ArrowDownLeft className="w-4 h-4 sm:w-5 sm:h-5" />}
+                    {tx.type === 'expense' && <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />}
+                    {tx.type === 'transfer' && <ArrowRightLeft className="w-4 h-4 sm:w-5 sm:h-5" />}
+                    {tx.type === 'adjustment' && <SlidersHorizontal className="w-4 h-4 sm:w-5 sm:h-5" />}
                   </div>
 
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-foreground truncate">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs sm:text-sm font-semibold text-foreground break-words">
                         {tx.type === 'adjustment'
                           ? `Adjustment: ${tx.reason || 'Balance correction'}`
                           : (tx.category || tx.purpose || 'Transaction').includes('Reversal of voided')
@@ -366,36 +366,36 @@ export function TransactionsList({
                           : tx.category || tx.purpose || 'Transaction'}
                       </span>
                       {tx.type === 'adjustment' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
                           Adjustment
                         </span>
                       )}
                       {tx.isMasked && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
                           <Lock className="w-2.5 h-2.5" />
                           Protected
                         </span>
                       )}
                       {isVoided && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-muted/20 text-muted">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-muted/20 text-muted shrink-0">
                           Voided
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs text-muted mt-0.5">
+                    <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap text-xs text-muted mt-0.5">
                       {tx.type === 'transfer' && (
-                        <span>
+                        <span className="break-words">
                           {tx.fromBucketName || 'External'} → {tx.toBucketName || 'External'}
                         </span>
                       )}
-                      {tx.type === 'income' && <span>To: {tx.toBucketName || 'Bucket'}</span>}
-                      {tx.type === 'expense' && <span>From: {tx.fromBucketName || 'Bucket'}</span>}
+                      {tx.type === 'income' && <span className="break-words">To: {tx.toBucketName || 'Bucket'}</span>}
+                      {tx.type === 'expense' && <span className="break-words">From: {tx.fromBucketName || 'Bucket'}</span>}
                       {tx.type === 'adjustment' && (
-                        <span>Bucket: {tx.toBucketName || tx.fromBucketName || 'Bucket'}</span>
+                        <span className="break-words">Bucket: {tx.toBucketName || tx.fromBucketName || 'Bucket'}</span>
                       )}
-                      <span>•</span>
-                      <span>
+                      <span aria-hidden="true">•</span>
+                      <span className="whitespace-nowrap">
                         {new Date(tx.date).toLocaleDateString('en-IN', {
                           month: 'short',
                           day: 'numeric',
@@ -413,10 +413,10 @@ export function TransactionsList({
                 </div>
 
                 {/* Right: Amount & Actions */}
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                   <div className="text-right">
                     <div
-                      className={`text-sm font-bold tabular-nums ${
+                      className={`text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap ${
                         isVoided
                           ? 'line-through text-muted'
                           : tx.type === 'income'
@@ -436,6 +436,7 @@ export function TransactionsList({
                       onClick={() => handleVoidSingle(tx.id)}
                       disabled={voidingId === tx.id}
                       title="Void this entry"
+                      aria-label="Void transaction"
                       className="p-1.5 text-muted hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" />
@@ -465,27 +466,27 @@ export function TransactionsList({
             {/* Header (Collapsible trigger) */}
             <div
               onClick={() => toggleGroup(item.groupId)}
-              className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-muted/10 transition-colors"
+              className="p-3.5 sm:p-4 flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 cursor-pointer hover:bg-muted/10 transition-colors min-w-0"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
-                  <Sparkles className="w-5 h-5" />
+              <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <div className="p-2 sm:p-2.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground truncate">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs sm:text-sm font-semibold text-foreground break-words">
                       {item.category || item.purpose || 'Split Transaction'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
                       {item.linesCount} Allocations
                     </span>
                     {isVoided && (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-muted/20 text-muted">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-muted/20 text-muted shrink-0">
                         Voided
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-muted mt-0.5">
+                  <div className="text-xs text-muted mt-0.5 break-words">
                     {new Date(item.date).toLocaleDateString('en-IN', {
                       month: 'short',
                       day: 'numeric',
@@ -502,10 +503,10 @@ export function TransactionsList({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                 <div className="text-right">
                   <div
-                    className={`text-sm font-bold tabular-nums ${
+                    className={`text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap ${
                       isVoided
                         ? 'line-through text-muted'
                         : item.groupType === 'income'
@@ -551,7 +552,7 @@ export function TransactionsList({
 
       {/* Pagination Footer */}
       {showPagination && data && data.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-border/60">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border/60">
           <div className="text-xs text-muted">
             Page <span className="font-semibold text-foreground">{data.page}</span> of{' '}
             <span className="font-semibold text-foreground">{data.totalPages}</span>{' '}

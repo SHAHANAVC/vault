@@ -124,33 +124,35 @@ export default function PlanDetailPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased transition-colors duration-200">
       {/* Top Header */}
       <header className="border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <Link
               href="/plans"
-              className="p-2 rounded-xl border border-border hover:bg-muted/10 text-muted hover:text-foreground transition-colors"
+              className="p-2 rounded-xl border border-border hover:bg-muted/10 text-muted hover:text-foreground transition-colors shrink-0"
+              aria-label="Back to Plans"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div>
-              <span className="text-base font-semibold text-foreground tracking-tight">
+            <div className="min-w-0 flex-1">
+              <span className="text-sm sm:text-base font-semibold text-foreground tracking-tight truncate block">
                 {plan.name}
               </span>
-              <span className="text-xs text-muted block">
+              <span className="text-[11px] sm:text-xs text-muted block truncate">
                 Created by {plan.ownerName || (isOwner ? 'You' : 'Partner')}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {isOwner && !isCompleted && !isCancelled && (
               <button
                 type="button"
                 onClick={() => setEditModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border hover:bg-muted/10 text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-border hover:bg-muted/10 text-xs font-semibold text-foreground transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Edit2 className="w-3.5 h-3.5 text-primary" />
-                <span>Edit Plan</span>
+                <span className="hidden sm:inline">Edit Plan</span>
+                <span className="sm:hidden">Edit</span>
               </button>
             )}
             <ThemeToggle />
@@ -159,13 +161,13 @@ export default function PlanDetailPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6 min-w-0">
         {/* Plan Overview Card */}
-        <div className="p-6 rounded-2xl border border-border bg-card shadow-xs space-y-6">
+        <div className="p-4 sm:p-6 rounded-2xl border border-border bg-card shadow-xs space-y-6 min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`p-3 rounded-2xl text-xl flex items-center justify-center ${
+                className={`p-3 rounded-2xl text-xl flex items-center justify-center shrink-0 ${
                   isGoldScheme
                     ? 'bg-yellow-500/15 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20'
                     : isKuri
@@ -181,9 +183,9 @@ export default function PlanDetailPage() {
                   <CreditCard className="w-6 h-6" />
                 )}
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-foreground">{plan.name}</h1>
-                <div className="flex items-center gap-2 mt-1">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-xl font-bold text-foreground break-words">{plan.name}</h1>
+                <div className="flex items-center gap-2 flex-wrap mt-1">
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase font-sans">
                     {isGoldScheme ? 'Gold Scheme' : isKuri ? 'Kuri' : 'EMI Plan'}
                   </span>
@@ -456,13 +458,13 @@ export default function PlanDetailPage() {
                 return (
                   <div
                     key={p.id}
-                    className={`p-4 flex items-center justify-between gap-3 transition-colors ${
+                    className={`p-3.5 sm:p-4 flex items-center justify-between gap-2.5 sm:gap-3 transition-colors min-w-0 ${
                       isVoided ? 'bg-muted/5 opacity-60' : 'hover:bg-muted/5'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                       <div
-                        className={`p-2 rounded-xl text-xs font-mono font-bold ${
+                        className={`p-2 rounded-xl text-xs font-mono font-bold shrink-0 ${
                           isVoided
                             ? 'bg-muted/10 text-muted'
                             : 'bg-primary/10 text-primary'
@@ -470,27 +472,27 @@ export default function PlanDetailPage() {
                       >
                         #{p.installmentNumber || '•'}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-foreground">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-semibold text-foreground break-words">
                             {p.purpose || `Installment #${p.installmentNumber}`}
                           </span>
                           {isVoided && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-negative/15 text-negative border border-negative/20 flex items-center gap-1">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-negative/15 text-negative border border-negative/20 flex items-center gap-1 shrink-0">
                               <RotateCcw className="w-3 h-3" />
                               <span>Voided</span>
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-muted block mt-0.5">
+                        <span className="text-[11px] text-muted block mt-0.5 break-words">
                           Paid on {formattedDate} via {p.fromBucketName || 'Bucket'}
                         </span>
                       </div>
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <span
-                        className={`text-sm font-bold font-mono ${
+                        className={`text-xs sm:text-sm font-bold font-mono whitespace-nowrap ${
                           isVoided ? 'line-through text-muted' : 'text-foreground'
                         }`}
                       >
