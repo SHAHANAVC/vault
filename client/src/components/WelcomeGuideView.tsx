@@ -73,7 +73,7 @@ export function WelcomeGuideView({
         <AppNavbar />
       ) : (
         <header className="border-b border-border bg-card/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
+          <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
             {/* Brand */}
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <Link
@@ -147,8 +147,8 @@ export function WelcomeGuideView({
 
       {/* Main Content */}
       <main
-        className={`flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5 sm:pt-8 space-y-10 sm:space-y-14 min-w-0 ${
-          isAuthenticated ? 'pb-24 sm:pb-12' : 'pb-12'
+        className={`flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-10 space-y-12 sm:space-y-16 min-w-0 ${
+          isAuthenticated ? 'pb-24 sm:pb-14' : 'pb-14'
         }`}
       >
         {/* Session Expired Alert if returning from invalid token */}
@@ -173,146 +173,121 @@ export function WelcomeGuideView({
         {/* ========================================================
             SECTION 1: HERO + INTERACTIVE APP SCREEN SHOWCASE
            ======================================================== */}
-        <section id="screen-previews" className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          {/* Hero Intro */}
-          <div className="lg:col-span-5 space-y-5 min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold">
-              <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Vault User Manual &amp; Onboarding Guide</span>
-            </div>
+        <section
+          id="screen-previews"
+          className="rounded-3xl bg-gradient-to-br from-card via-card to-primary/[0.04] border border-border/90 shadow-sm p-5 sm:p-7 lg:p-8 space-y-6 sm:space-y-7"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            {/* Hero Intro */}
+            <div className="lg:col-span-5 space-y-4 sm:space-y-5 min-w-0">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold">
+                <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Vault User Manual &amp; Onboarding Guide</span>
+              </div>
 
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
-              Family Cash Flow, Accounts &amp; Savings Plans — Made Crystal Clear
-            </h1>
+              <h1 className="text-[clamp(1.625rem,1.2rem+1.5vw,2.25rem)] font-extrabold tracking-tight text-foreground leading-[1.15]">
+                Family Cash Flow, Accounts &amp; Savings Plans — Made Crystal Clear
+              </h1>
 
-            <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              Welcome to <strong className="text-foreground">Vault</strong>! Whether you are logging
-              daily groceries, separating locked emergency reserves, tracking rotating chit funds (Kuri)
-              &amp; gold schemes, or sharing joint expenses with your partner — this guide shows you{' '}
-              <strong className="text-foreground">exactly what to create and where</strong>.
-            </p>
+              <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                Welcome to <strong className="text-foreground">Vault</strong>! Whether you are logging
+                daily groceries, separating locked emergency reserves, tracking rotating chit funds (Kuri)
+                &amp; gold schemes, or sharing joint expenses with your partner — this guide shows you{' '}
+                <strong className="text-foreground">exactly what to create and where</strong>.
+              </p>
 
-            {/* Hero Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              {isAuthenticated ? (
-                <Link
-                  href="/"
-                  className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold shadow-sm transition-colors"
-                >
-                  <span>Go to Cash Flow Overview</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold shadow-sm transition-colors"
+              {/* Hero Action Buttons */}
+              <div className="space-y-2.5 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {isAuthenticated ? (
+                    <Link
+                      href="/"
+                      className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold shadow-sm transition-colors"
+                    >
+                      <span>Go to Cash Flow Overview</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        href="/login"
+                        className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-bold shadow-sm transition-colors"
+                      >
+                        <LogIn className="w-4 h-4" aria-hidden="true" />
+                        <span>Log In to Vault</span>
+                      </Link>
+                      <Link
+                        href="/register"
+                        className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl border border-border bg-background/70 hover:bg-muted/15 text-foreground text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        <UserPlus className="w-4 h-4 text-primary" aria-hidden="true" />
+                        <span>New Member? Sign Up</span>
+                      </Link>
+                    </>
+                  )}
+                </div>
+
+                <div>
+                  <a
+                    href="#where-to-create"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline underline-offset-4 transition-colors"
                   >
-                    <LogIn className="w-4 h-4" aria-hidden="true" />
-                    <span>Log In to Vault</span>
-                  </Link>
-                  <Link
-                    href="/register"
-                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted/15 text-foreground text-xs sm:text-sm font-bold transition-colors"
-                  >
-                    <UserPlus className="w-4 h-4 text-primary" aria-hidden="true" />
-                    <span>New Member? Sign Up</span>
-                  </Link>
-                </>
-              )}
-
-              <a
-                href="#where-to-create"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-primary hover:bg-primary/10 transition-colors"
-              >
-                <span>Read Step-by-Step Guide ↓</span>
-              </a>
-            </div>
-
-            {/* Key Value Pills */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2.5 pt-2">
-              <div className="p-3 rounded-xl bg-card border border-border/80 flex items-center gap-2.5 min-w-0">
-                <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
-                  <Wallet className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-foreground truncate">Real Cash Clarity</p>
-                  <p className="text-[10px] text-muted truncate">Spendable vs Locked</p>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-card border border-border/80 flex items-center gap-2.5 min-w-0">
-                <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 shrink-0">
-                  <Lock className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-foreground truncate">Partner Privacy</p>
-                  <p className="text-[10px] text-muted truncate">Shared / Balance / Private</p>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-card border border-border/80 flex items-center gap-2.5 min-w-0">
-                <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
-                  <PiggyBank className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-foreground truncate">Chit &amp; EMI Alerts</p>
-                  <p className="text-[10px] text-muted truncate">Shortfall warnings</p>
+                    <span>Read Step-by-Step Guide ↓</span>
+                  </a>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Right Column: Interactive Visual Screen Previews */}
-          <div className="lg:col-span-7 min-w-0">
-            <div className="rounded-2xl sm:rounded-3xl border border-border bg-card shadow-lg overflow-hidden">
-              {/* Mock Browser Top Bar */}
-              <div className="px-3 sm:px-4 py-2.5 border-b border-border bg-muted/10 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/70" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500/70" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/70" />
-                  <span className="ml-2 text-[11px] font-mono text-muted truncate max-w-[170px] sm:max-w-none">
-                    Inside Vault — Live Screen Preview
+            {/* Right Column: Interactive Visual Screen Previews */}
+            <div className="lg:col-span-7 min-w-0">
+              <div className="rounded-2xl border border-border bg-background/70 shadow-md overflow-clip">
+                {/* Mock Browser Top Bar */}
+                <div className="px-3.5 sm:px-4 py-2.5 border-b border-border bg-card flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 shrink-0 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/70" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/70" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/70" />
+                    <span className="ml-2 text-[11px] font-mono text-muted truncate max-w-[170px] sm:max-w-none">
+                      Inside Vault — Live Screen Preview
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    Interactive Tour
                   </span>
                 </div>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                  Interactive Tour
-                </span>
-              </div>
 
-              {/* Screen Switcher Tabs */}
-              <div
-                role="tablist"
-                aria-label="App screen previews"
-                className="flex items-center gap-1 px-3 py-2 border-b border-border bg-background/60 overflow-x-auto no-scrollbar"
-              >
-                {PREVIEW_TABS.map((tab) => {
-                  const isSelected = activePreview === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => setActivePreview(tab.id)}
-                      className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
-                        isSelected
-                          ? 'bg-primary/10 text-primary border-primary/30 font-bold'
-                          : 'border-transparent text-muted hover:text-foreground hover:bg-muted/10'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-card border border-border text-muted">
-                        {tab.badge}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                {/* Screen Switcher Tabs */}
+                <div
+                  role="tablist"
+                  aria-label="App screen previews"
+                  className="flex items-center gap-1 px-3 py-2 border-b border-border bg-card/60 overflow-x-auto no-scrollbar"
+                >
+                  {PREVIEW_TABS.map((tab) => {
+                    const isSelected = activePreview === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setActivePreview(tab.id)}
+                        className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
+                          isSelected
+                            ? 'bg-primary/10 text-primary border-primary/30 font-bold'
+                            : 'border-transparent text-muted hover:text-foreground hover:bg-muted/10'
+                        }`}
+                      >
+                        <span>{tab.label}</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-card border border-border text-muted">
+                          {tab.badge}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-              {/* Preview Viewport */}
-              <div className="p-4 sm:p-5 bg-background/40 min-h-[340px]">
+                {/* Preview Viewport */}
+                <div className="p-3.5 sm:p-5 bg-background/50 min-h-[296px]">
                 {activePreview === 'overview' && (
                   <div className="space-y-3.5 animate-in fade-in duration-150">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -331,58 +306,58 @@ export function WelcomeGuideView({
 
                     {/* Mini KPI Strip */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
-                        <span className="text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400 block">
-                          Available Cash &amp; Bank
+                      <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 min-w-0">
+                        <span className="text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400 block truncate">
+                          Available Cash
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-foreground">₹14,500.00</span>
-                        <span className="text-[9px] text-muted block">Spendable Now</span>
+                        <span className="text-[13px] font-extrabold font-mono text-foreground block truncate">₹14,500.00</span>
+                        <span className="text-[9px] text-muted block truncate">Spendable Now</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                        <span className="text-[9px] font-bold uppercase text-blue-600 dark:text-blue-400 block">
+                      <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 min-w-0">
+                        <span className="text-[9px] font-bold uppercase text-blue-600 dark:text-blue-400 block truncate">
                           Monthly Income
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-foreground">₹45,000.00</span>
-                        <span className="text-[9px] text-muted block">Salary &amp; inflow</span>
+                        <span className="text-[13px] font-extrabold font-mono text-foreground block truncate">₹45,000.00</span>
+                        <span className="text-[9px] text-muted block truncate">Salary &amp; inflow</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
-                        <span className="text-[9px] font-bold uppercase text-rose-600 dark:text-rose-400 block">
+                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 min-w-0">
+                        <span className="text-[9px] font-bold uppercase text-rose-600 dark:text-rose-400 block truncate">
                           Monthly Expense
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-foreground">₹15,500.00</span>
-                        <span className="text-[9px] text-muted block">Bills &amp; groceries</span>
+                        <span className="text-[13px] font-extrabold font-mono text-foreground block truncate">₹15,500.00</span>
+                        <span className="text-[9px] text-muted block truncate">Bills &amp; groceries</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
-                        <span className="text-[9px] font-bold uppercase text-indigo-600 dark:text-indigo-400 block">
+                      <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 min-w-0">
+                        <span className="text-[9px] font-bold uppercase text-indigo-600 dark:text-indigo-400 block truncate">
                           Net Savings
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-indigo-600 dark:text-indigo-400">₹29,500.00</span>
-                        <span className="text-[9px] text-muted block">66% saved</span>
+                        <span className="text-[13px] font-extrabold font-mono text-indigo-600 dark:text-indigo-400 block truncate">₹29,500.00</span>
+                        <span className="text-[9px] text-muted block truncate">66% saved</span>
                       </div>
                     </div>
 
                     {/* Split Accounts + Transactions Preview */}
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                      <div className="sm:col-span-5 p-3 rounded-xl bg-card border border-border space-y-2">
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="font-bold text-foreground">My Accounts</span>
-                          <span className="text-amber-600 dark:text-amber-400 font-semibold">Locked: ₹30,000</span>
+                      <div className="sm:col-span-6 p-3 rounded-xl bg-card border border-border space-y-2 min-w-0">
+                        <div className="flex items-center justify-between gap-2 text-[10px]">
+                          <span className="font-bold text-foreground truncate">My Accounts</span>
+                          <span className="text-amber-600 dark:text-amber-400 font-semibold shrink-0">Locked: ₹30,000</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
-                          <span>🏛️ Primary Bank <em className="text-[9px] text-blue-500 not-italic">(Bank)</em></span>
-                          <strong className="font-mono">₹12,500</strong>
+                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between gap-2 text-[11px] min-w-0">
+                          <span className="truncate min-w-0">🏛️ Primary Bank <em className="text-[9px] text-blue-500 not-italic">(Bank)</em></span>
+                          <strong className="font-mono shrink-0">₹12,500</strong>
                         </div>
-                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
-                          <span>🛡️ Emergency Reserve <em className="text-[9px] text-indigo-500 not-italic">(Fixed)</em></span>
-                          <strong className="font-mono">₹20,000</strong>
+                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between gap-2 text-[11px] min-w-0">
+                          <span className="truncate min-w-0">🛡️ Emergency Reserve <em className="text-[9px] text-indigo-500 not-italic">(Fixed)</em></span>
+                          <strong className="font-mono shrink-0">₹20,000</strong>
                         </div>
-                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
-                          <span>🪙 Monthly Chit Fund <em className="text-[9px] text-amber-500 not-italic">(Locked)</em></span>
-                          <strong className="font-mono">₹10,000</strong>
+                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between gap-2 text-[11px] min-w-0">
+                          <span className="truncate min-w-0">🪙 Monthly Chit <em className="text-[9px] text-amber-500 not-italic">(Locked)</em></span>
+                          <strong className="font-mono shrink-0">₹10,000</strong>
                         </div>
                       </div>
 
-                      <div className="sm:col-span-7 p-3 rounded-xl bg-card border border-border space-y-2">
+                      <div className="sm:col-span-6 p-3 rounded-xl bg-card border border-border space-y-2 min-w-0">
                         <div className="flex items-center justify-between gap-1 flex-wrap">
                           <div className="inline-flex gap-1 text-[9px] font-bold">
                             <span className="px-2 py-0.5 rounded bg-emerald-600 text-white">My Transactions</span>
@@ -391,17 +366,17 @@ export function WelcomeGuideView({
                           </div>
                           <span className="text-[10px] text-muted">Default: Own view</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
+                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between gap-2 text-[11px] min-w-0">
                           <div className="min-w-0">
-                            <p className="font-bold text-foreground">Groceries <span className="text-[9px] px-1 rounded bg-primary/10 text-primary">You</span></p>
-                            <p className="text-[10px] text-muted">From: Primary Bank • &quot;Weekly Market&quot;</p>
+                            <p className="font-bold text-foreground truncate">Groceries <span className="text-[9px] px-1 rounded bg-primary/10 text-primary">You</span></p>
+                            <p className="text-[10px] text-muted truncate">Primary Bank • &quot;Weekly Market&quot;</p>
                           </div>
                           <span className="font-mono font-bold text-rose-500 shrink-0">- ₹850.00</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
+                        <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between gap-2 text-[11px] min-w-0">
                           <div className="min-w-0">
-                            <p className="font-bold text-foreground">Transfer <span className="text-[9px] px-1 rounded bg-primary/10 text-primary">You</span></p>
-                            <p className="text-[10px] text-muted">Primary Bank → Loans Lent • &quot;Friend Loan&quot;</p>
+                            <p className="font-bold text-foreground truncate">Transfer <span className="text-[9px] px-1 rounded bg-primary/10 text-primary">You</span></p>
+                            <p className="text-[10px] text-muted truncate">Primary Bank → Loans Lent</p>
                           </div>
                           <span className="font-mono font-bold text-blue-500 shrink-0">⇄ ₹1,000.00</span>
                         </div>
@@ -553,6 +528,40 @@ export function WelcomeGuideView({
                     </div>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+          </div>
+
+          {/* Key Value Strip — Cleanly balanced across full hero width */}
+          <div className="pt-5 sm:pt-6 border-t border-border/80 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div className="p-3.5 rounded-2xl bg-background/70 border border-border/80 flex items-center gap-3 min-w-0">
+              <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                <Wallet className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-foreground truncate">Real Cash Clarity</p>
+                <p className="text-[11px] text-muted truncate">Spendable cash vs Locked reserves</p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-background/70 border border-border/80 flex items-center gap-3 min-w-0">
+              <span className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
+                <Lock className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-foreground truncate">Partner Privacy</p>
+                <p className="text-[11px] text-muted truncate">Shared, Balance-Only, or Private tiers</p>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-background/70 border border-border/80 flex items-center gap-3 min-w-0">
+              <span className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                <PiggyBank className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-foreground truncate">Chit &amp; EMI Alerts</p>
+                <p className="text-[11px] text-muted truncate">Due reminders &amp; shortfall warnings</p>
               </div>
             </div>
           </div>

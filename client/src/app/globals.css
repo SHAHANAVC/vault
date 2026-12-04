@@ -43,39 +43,53 @@
   --font-mono: var(--font-geist-mono);
 }
 
-html {
-  /* Keep focused elements clear of the fixed mobile bottom navigation bar */
-  scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-  scroll-padding-top: 4.5rem;
-}
+@layer base {
+  html {
+    /* Keep focused elements clear of the fixed mobile bottom navigation bar */
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-top: 4.5rem;
+  }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  min-block-size: 100dvh;
-  overflow-wrap: break-word;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+    min-block-size: 100dvh;
+    overflow-wrap: break-word;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
 
-/* Long URLs, tokens, or inline code wrap cleanly inside flex/grid items */
-:where(a, code) {
-  overflow-wrap: anywhere;
-}
+  /* Long URLs, tokens, or inline code wrap cleanly inside flex/grid items */
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
 
-/* Media never overflows its column */
-img, video {
-  max-inline-size: 100%;
-  block-size: auto;
-}
+  /* Media never overflows its column */
+  img, video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
 
-/* Improved typographic wrapping on headings and body copy */
-h1, h2, h3 {
-  text-wrap: balance;
-}
+  /* Improved typographic wrapping on headings and body copy */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Disable spin buttons / up-down scroll arrows on all number inputs */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
 }
 
 /* Touch-friendly minimum interactive target sizing on coarse pointers */
@@ -83,18 +97,6 @@ p {
   :root {
     --target-size: 44px;
   }
-}
-
-/* Disable spin buttons / up-down scroll arrows on all number inputs */
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
 }
 
 /* Clean custom subtle scrollbar for horizontal filter strips */
