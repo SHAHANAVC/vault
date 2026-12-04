@@ -145,7 +145,7 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Laptop EMI, Karad Kuri"
+                placeholder="e.g. Home Loan EMI, Monthly Chit Fund"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all font-semibold"
               />
             </div>

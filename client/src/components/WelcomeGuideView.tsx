@@ -57,7 +57,7 @@ const PREVIEW_TABS: Array<{ id: PreviewTab; label: string; badge: string }> = [
   { id: 'overview', label: '1. Overview', badge: '/' },
   { id: 'buckets', label: '2. Accounts', badge: '/buckets' },
   { id: 'transfers', label: '3. Transfers & Loans', badge: '⇄ Rule' },
-  { id: 'plans', label: '4. Kuri & Plans', badge: '/plans' },
+  { id: 'plans', label: '4. Chit Funds & Plans', badge: '/plans' },
 ];
 
 export function WelcomeGuideView({
@@ -182,13 +182,13 @@ export function WelcomeGuideView({
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
-              Family Cash Flow, Buckets &amp; Kuri — Made Crystal Clear
+              Family Cash Flow, Accounts &amp; Savings Plans — Made Crystal Clear
             </h1>
 
             <p className="text-xs sm:text-sm text-muted leading-relaxed">
               Welcome to <strong className="text-foreground">Vault</strong>! Whether you are logging
-              daily groceries, separating locked fixed savings, tracking Kuri chits &amp; gold schemes,
-              or sharing joint expenses with your partner — this guide shows you{' '}
+              daily groceries, separating locked emergency reserves, tracking rotating chit funds (Kuri)
+              &amp; gold schemes, or sharing joint expenses with your partner — this guide shows you{' '}
               <strong className="text-foreground">exactly what to create and where</strong>.
             </p>
 
@@ -256,7 +256,7 @@ export function WelcomeGuideView({
                   <PiggyBank className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-foreground truncate">Kuri &amp; Gold Alerts</p>
+                  <p className="text-xs font-bold text-foreground truncate">Chit &amp; EMI Alerts</p>
                   <p className="text-[10px] text-muted truncate">Shortfall warnings</p>
                 </div>
               </div>
@@ -319,7 +319,7 @@ export function WelcomeGuideView({
                       <div>
                         <p className="text-xs font-bold text-foreground">Overview Command Center (/)</p>
                         <p className="text-[11px] text-muted">
-                          Shows instant spendable money in your banks &amp; pocket (excludes Kuri &amp; Fixed drawer savings)
+                          Shows instant spendable cash in your bank &amp; wallet (excludes Locked Reserves &amp; Chit Funds)
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
@@ -335,29 +335,29 @@ export function WelcomeGuideView({
                         <span className="text-[9px] font-bold uppercase text-emerald-700 dark:text-emerald-400 block">
                           Available Cash &amp; Bank
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-foreground">₹4,750.00</span>
+                        <span className="text-sm font-extrabold font-mono text-foreground">₹14,500.00</span>
                         <span className="text-[9px] text-muted block">Spendable Now</span>
                       </div>
                       <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20">
                         <span className="text-[9px] font-bold uppercase text-blue-600 dark:text-blue-400 block">
                           Monthly Income
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-foreground">₹35,000.00</span>
+                        <span className="text-sm font-extrabold font-mono text-foreground">₹45,000.00</span>
                         <span className="text-[9px] text-muted block">Salary &amp; inflow</span>
                       </div>
                       <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
                         <span className="text-[9px] font-bold uppercase text-rose-600 dark:text-rose-400 block">
                           Monthly Expense
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-foreground">₹12,400.00</span>
+                        <span className="text-sm font-extrabold font-mono text-foreground">₹15,500.00</span>
                         <span className="text-[9px] text-muted block">Bills &amp; groceries</span>
                       </div>
                       <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
                         <span className="text-[9px] font-bold uppercase text-indigo-600 dark:text-indigo-400 block">
                           Net Savings
                         </span>
-                        <span className="text-sm font-extrabold font-mono text-indigo-600 dark:text-indigo-400">₹22,600.00</span>
-                        <span className="text-[9px] text-muted block">65% saved</span>
+                        <span className="text-sm font-extrabold font-mono text-indigo-600 dark:text-indigo-400">₹29,500.00</span>
+                        <span className="text-[9px] text-muted block">66% saved</span>
                       </div>
                     </div>
 
@@ -366,18 +366,18 @@ export function WelcomeGuideView({
                       <div className="sm:col-span-5 p-3 rounded-xl bg-card border border-border space-y-2">
                         <div className="flex items-center justify-between text-[10px]">
                           <span className="font-bold text-foreground">My Accounts</span>
-                          <span className="text-amber-600 dark:text-amber-400 font-semibold">Locked: ₹26,000</span>
+                          <span className="text-amber-600 dark:text-amber-400 font-semibold">Locked: ₹30,000</span>
                         </div>
                         <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
-                          <span>🏛️ PNB <em className="text-[9px] text-blue-500 not-italic">(Bank)</em></span>
-                          <strong className="font-mono">₹4,250</strong>
+                          <span>🏛️ Primary Bank <em className="text-[9px] text-blue-500 not-italic">(Bank)</em></span>
+                          <strong className="font-mono">₹12,500</strong>
                         </div>
                         <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
-                          <span>🛡️ Cash in Drawer <em className="text-[9px] text-indigo-500 not-italic">(Fixed)</em></span>
-                          <strong className="font-mono">₹16,000</strong>
+                          <span>🛡️ Emergency Reserve <em className="text-[9px] text-indigo-500 not-italic">(Fixed)</em></span>
+                          <strong className="font-mono">₹20,000</strong>
                         </div>
                         <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
-                          <span>🪙 Karad Kuri <em className="text-[9px] text-amber-500 not-italic">(Locked)</em></span>
+                          <span>🪙 Monthly Chit Fund <em className="text-[9px] text-amber-500 not-italic">(Locked)</em></span>
                           <strong className="font-mono">₹10,000</strong>
                         </div>
                       </div>
@@ -394,16 +394,16 @@ export function WelcomeGuideView({
                         <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
                           <div className="min-w-0">
                             <p className="font-bold text-foreground">Groceries <span className="text-[9px] px-1 rounded bg-primary/10 text-primary">You</span></p>
-                            <p className="text-[10px] text-muted">From: PNB • &quot;Supermarket&quot;</p>
+                            <p className="text-[10px] text-muted">From: Primary Bank • &quot;Weekly Market&quot;</p>
                           </div>
-                          <span className="font-mono font-bold text-rose-500 shrink-0">- ₹650.00</span>
+                          <span className="font-mono font-bold text-rose-500 shrink-0">- ₹850.00</span>
                         </div>
                         <div className="p-2 rounded-lg bg-background border border-border flex items-center justify-between text-[11px]">
                           <div className="min-w-0">
                             <p className="font-bold text-foreground">Transfer <span className="text-[9px] px-1 rounded bg-primary/10 text-primary">You</span></p>
-                            <p className="text-[10px] text-muted">PNB → LENT • &quot;Rahul loan&quot;</p>
+                            <p className="text-[10px] text-muted">Primary Bank → Loans Lent • &quot;Friend Loan&quot;</p>
                           </div>
-                          <span className="font-mono font-bold text-blue-500 shrink-0">⇄ ₹250.00</span>
+                          <span className="font-mono font-bold text-blue-500 shrink-0">⇄ ₹1,000.00</span>
                         </div>
                       </div>
                     </div>
@@ -414,9 +414,9 @@ export function WelcomeGuideView({
                   <div className="space-y-3.5 animate-in fade-in duration-150">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div>
-                        <p className="text-xs font-bold text-foreground">Buckets &amp; Privacy (/buckets → + Add Bucket)</p>
+                        <p className="text-xs font-bold text-foreground">Accounts &amp; Privacy (/buckets → + Add Bucket)</p>
                         <p className="text-[11px] text-muted">
-                          Every rupee lives in a typed bucket. You decide what your partner can see.
+                          Every rupee lives in a typed account. You control what your partner can view.
                         </p>
                       </div>
                       <span className="px-2.5 py-1 rounded-lg bg-primary text-primary-foreground text-[10px] font-bold">
@@ -432,7 +432,7 @@ export function WelcomeGuideView({
                           </span>
                           <span className="text-[9px] text-muted">Bank</span>
                         </div>
-                        <p className="text-xs font-bold text-foreground">SBI Family Account</p>
+                        <p className="text-xs font-bold text-foreground">Joint Household Bank</p>
                         <p className="text-sm font-extrabold font-mono text-foreground">₹25,400.00</p>
                         <p className="text-[10px] text-muted">Partner sees balance &amp; full transactions.</p>
                       </div>
@@ -444,8 +444,8 @@ export function WelcomeGuideView({
                           </span>
                           <span className="text-[9px] text-muted">Fixed Savings</span>
                         </div>
-                        <p className="text-xs font-bold text-foreground">Emergency Locker</p>
-                        <p className="text-sm font-extrabold font-mono text-foreground">₹16,000.00</p>
+                        <p className="text-xs font-bold text-foreground">Emergency Reserve</p>
+                        <p className="text-sm font-extrabold font-mono text-foreground">₹20,000.00</p>
                         <p className="text-[10px] text-muted">Partner sees balance only — zero transaction notes.</p>
                       </div>
 
@@ -456,8 +456,8 @@ export function WelcomeGuideView({
                           </span>
                           <span className="text-[9px] text-muted">Cash</span>
                         </div>
-                        <p className="text-xs font-bold text-foreground">Personal Wallet</p>
-                        <p className="text-sm font-extrabold font-mono text-foreground">₹2,100.00</p>
+                        <p className="text-xs font-bold text-foreground">Personal Cash Wallet</p>
+                        <p className="text-sm font-extrabold font-mono text-foreground">₹2,000.00</p>
                         <p className="text-[10px] text-muted">100% hidden from partner queries &amp; totals.</p>
                       </div>
                     </div>
@@ -469,7 +469,7 @@ export function WelcomeGuideView({
                     <div>
                       <p className="text-xs font-bold text-foreground">Transfers vs Expenses — Golden Accounting Rule</p>
                       <p className="text-[11px] text-muted">
-                        When lending money, setting aside Fixed Savings, or moving cash to Kuri, always use <strong>⇄ Transfer</strong>!
+                        When lending money, setting aside Emergency Reserves, or contributing to a Chit Fund, always use <strong>⇄ Transfer</strong>!
                       </p>
                     </div>
 
@@ -480,11 +480,11 @@ export function WelcomeGuideView({
                           <span>Common Mistake</span>
                         </div>
                         <p className="text-[11px] text-foreground">
-                          Creating a <strong>LENT</strong> bucket with <em>Opening Balance ₹250</em> OR recording a loan as <strong>- Expense</strong>:
+                          Creating a <strong>Loan Given</strong> bucket with <em>Opening Balance ₹1,000</em> OR logging a loan as <strong>- Expense</strong>:
                         </p>
                         <ul className="text-[11px] text-muted space-y-1 list-disc pl-4">
-                          <li>Opening Balance won&apos;t subtract ₹250 from PNB bank.</li>
-                          <li>Recording as Expense makes it look like you spent &amp; lost that money.</li>
+                          <li>Opening Balance will not deduct ₹1,000 from your Bank account.</li>
+                          <li>Logging as Expense makes monthly spending look artificially high.</li>
                         </ul>
                       </div>
 
@@ -494,13 +494,13 @@ export function WelcomeGuideView({
                           <span>Right Way in Vault</span>
                         </div>
                         <p className="text-[11px] text-foreground">
-                          Create <strong>LENT (Loan Given)</strong> with <strong>₹0</strong> opening balance, then click <strong>⇄ Transfer</strong>:
+                          Create <strong>Loan Receivable</strong> with <strong>₹0</strong> opening balance, then click <strong>⇄ Transfer</strong>:
                         </p>
                         <div className="p-2 rounded-lg bg-card border border-border text-[11px] font-mono space-y-1">
-                          <div>1. Lend: PNB ➔ LENT (₹250)</div>
-                          <div>2. Repaid: LENT ➔ PNB (₹250)</div>
+                          <div>1. Lend: Primary Bank ➔ Loans Lent (₹1,000)</div>
+                          <div>2. Repaid: Loans Lent ➔ Primary Bank (₹1,000)</div>
                         </div>
-                        <p className="text-[10px] text-muted">PNB bank matches passbook &amp; monthly expenses stay 100% accurate!</p>
+                        <p className="text-[10px] text-muted">Your Bank balance stays exact &amp; monthly expenses remain 100% accurate!</p>
                       </div>
                     </div>
                   </div>
@@ -510,7 +510,7 @@ export function WelcomeGuideView({
                   <div className="space-y-3.5 animate-in fade-in duration-150">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div>
-                        <p className="text-xs font-bold text-foreground">Kuri Chits, EMIs &amp; Gold Schemes (/plans → + New Plan)</p>
+                        <p className="text-xs font-bold text-foreground">Chit Funds (Kuri), EMIs &amp; Gold Schemes (/plans → + New Plan)</p>
                         <p className="text-[11px] text-muted">
                           Automatic due-date reminders, shortfall checks, and 1-click installment payments.
                         </p>
@@ -525,20 +525,20 @@ export function WelcomeGuideView({
                       <div className="flex items-center gap-2 min-w-0">
                         <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
                         <span className="truncate text-foreground">
-                          <strong>Karad Kuri</strong> due in 2 days (₹500) • PNB Shortfall Check Ready
+                          <strong>Monthly Chit Fund</strong> due in 2 days (₹1,000) • Bank Shortfall Check Ready
                         </span>
                       </div>
                       <span className="px-2 py-0.5 rounded bg-primary text-primary-foreground text-[10px] font-bold shrink-0">
-                        Pay ₹500
+                        Pay ₹1,000
                       </span>
                     </div>
 
                     <div className="p-3.5 rounded-xl bg-card border border-border space-y-2.5">
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="text-xs font-bold text-foreground">Karad Monthly Kuri</span>
+                          <span className="text-xs font-bold text-foreground">Monthly Savings Chit Plan</span>
                           <span className="ml-2 text-[9px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold uppercase">
-                            Kuri Chit
+                            Chit Fund
                           </span>
                         </div>
                         <span className="text-xs font-mono font-bold text-foreground">55%</span>
@@ -548,7 +548,7 @@ export function WelcomeGuideView({
                       </div>
                       <div className="flex items-center justify-between text-[11px] text-muted">
                         <span>Paid: <strong className="text-foreground">11 of 20</strong> installments</span>
-                        <span>Asset Pool: <strong className="text-foreground">Kuri Karad</strong></span>
+                        <span>Asset Pool: <strong className="text-foreground">Monthly Chit Pool</strong></span>
                       </div>
                     </div>
                   </div>
@@ -586,9 +586,9 @@ export function WelcomeGuideView({
               },
               {
                 step: '02',
-                title: 'Create Your Buckets',
+                title: 'Create Your Accounts',
                 where: 'Accounts (/buckets) → + Add Bucket',
-                desc: 'Add your real bank accounts (PNB, SBI), Cash in Hand, Fixed Savings drawer, Kuri pools, or Loans Given/Taken.',
+                desc: 'Add your checking/savings bank accounts, Cash Wallet, Fixed Emergency Reserve, Chit Fund (Kuri) pools, or Loans Given/Taken.',
                 icon: Layers,
                 accent: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20',
               },
@@ -602,9 +602,9 @@ export function WelcomeGuideView({
               },
               {
                 step: '04',
-                title: 'Schedule Kuri & EMIs',
-                where: 'Plans & EMI (/plans) → + New Plan',
-                desc: 'Set up monthly Kuri chits, loans/EMIs, or Gold schemes to unlock automated due alerts and shortfall warnings.',
+                title: 'Schedule Chit Funds & EMIs',
+                where: 'Plans (/plans) → + New Plan',
+                desc: 'Set up monthly EMIs, Chit Funds (Kuri), or Gold schemes to unlock automated due alerts and shortfall warnings.',
                 icon: Calendar,
                 accent: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
               },
@@ -701,7 +701,7 @@ export function WelcomeGuideView({
                   <Landmark className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <strong className="text-foreground block">Bank Account</strong>
-                    <span className="text-[11px] text-muted">Spendable Now (PNB, SBI, Federal).</span>
+                    <span className="text-[11px] text-muted">Spendable Now (Savings &amp; Checking accounts).</span>
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-background border border-border flex items-start gap-2">
@@ -714,16 +714,16 @@ export function WelcomeGuideView({
                 <div className="p-2.5 rounded-xl bg-background border border-border flex items-start gap-2">
                   <Coins className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <strong className="text-foreground block">Kuri / Gold Scheme</strong>
-                    <span className="text-[11px] text-muted">Locked Asset accumulating until payout/maturity.</span>
+                    <strong className="text-foreground block">Chit Fund (Kuri) / Gold Scheme</strong>
+                    <span className="text-[11px] text-muted">Locked pool accumulating until payout or maturity.</span>
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-background border border-border flex items-start gap-2 sm:col-span-2">
                   <ArrowRightLeft className="w-4 h-4 text-teal-500 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <strong className="text-foreground block">Loan Given (LENT) / Loan Taken (Debt)</strong>
+                    <strong className="text-foreground block">Loan Given (Receivable) / Loan Taken (Payable)</strong>
                     <span className="text-[11px] text-muted">
-                      Track money lent to friends (create at ₹0, then Transfer from Bank) or loans you owe.
+                      Track money lent to friends or family (create at ₹0, then Transfer from Bank) or debts you owe.
                     </span>
                   </div>
                 </div>
@@ -782,7 +782,7 @@ export function WelcomeGuideView({
                   <div>
                     <strong className="text-foreground block">⇄ Transfer (Savings, Lending, ATM Withdrawal)</strong>
                     <span className="text-[11px] text-muted">
-                      Moves money between buckets (e.g. <em>PNB → Cash in Drawer</em> or <em>PNB → LENT</em>).
+                      Moves money between accounts (e.g. <em>Primary Bank → Emergency Reserve</em> or <em>Primary Bank → Loan Receivable</em>).
                       <strong> Excluded from monthly Expenses</strong> so reports stay true!
                     </span>
                   </div>
@@ -806,10 +806,10 @@ export function WelcomeGuideView({
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-base font-bold text-foreground">
-                      3. Managing Kuri Chits, EMIs &amp; Gold Schemes
+                      3. Managing Chit Funds (Kuri), EMIs &amp; Gold Schemes
                     </h3>
                     <p className="text-xs text-muted">
-                      Where: <strong className="text-foreground">Plans &amp; EMI page (`/plans`) → + New Plan</strong>
+                      Where: <strong className="text-foreground">Plans page (`/plans`) → + New Plan</strong>
                     </p>
                   </div>
                 </div>
@@ -833,7 +833,7 @@ export function WelcomeGuideView({
                 <li className="flex items-start gap-2">
                   <Coins className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    <strong className="text-foreground">Kuri Chits:</strong> Link your Bank (<em>From</em>) + Kuri Pool bucket (<em>To</em>). Each monthly payment transfers into your Kuri Pool; when won/auctioned, click <strong>Record Payout</strong> to move funds back to your Bank!
+                    <strong className="text-foreground">Chit Funds (Rotating Savings / Kuri):</strong> Link your Bank (<em>From</em>) + Chit Pool bucket (<em>To</em>). Each monthly payment transfers into your Chit Pool; when won or auctioned, click <strong>Record Payout</strong> to move funds back to your Bank!
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -930,16 +930,16 @@ export function WelcomeGuideView({
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    <strong className="text-foreground">Lending or Locking Savings? Transfer it!</strong> Moving money from PNB to{' '}
-                    <em>LENT</em> or <em>Fixed Savings</em> should always be a{' '}
+                    <strong className="text-foreground">Lending or Locking Savings? Transfer it!</strong> Moving money from a Bank Account to{' '}
+                    <em>Loan Receivable</em> or <em>Fixed Savings</em> should always be a{' '}
                     <strong>Transfer</strong> (with ₹0 opening balance on new loan/reserve buckets).
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    <strong className="text-foreground">Split Salary Across Multiple Buckets:</strong> Use{' '}
-                    <strong>Analytics → Split Salary</strong> on payday to allocate income across Bank, Cash, Fixed Savings &amp; Kuri in one click!
+                    <strong className="text-foreground">Split Salary Across Multiple Accounts:</strong> Use{' '}
+                    <strong>Analytics → Split Salary</strong> on payday to allocate income across Bank, Cash, Fixed Savings &amp; Chit Funds in one click!
                   </span>
                 </li>
               </ul>
