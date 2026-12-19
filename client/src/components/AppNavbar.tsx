@@ -52,10 +52,10 @@ const PRIMARY_NAV_ITEMS = [
   { href: '/buckets', label: 'Accounts', icon: Layers, description: 'Bank, cash, savings & loans' },
   { href: '/plans', label: 'EMIs & Plans', icon: Calendar, description: 'EMIs, chit funds & savings plans' },
   { href: '/transactions', label: 'History', icon: Receipt, description: 'Search all income & expenses' },
+  { href: '/dashboard', label: 'Analytics', icon: BarChart3, description: 'Monthly trends & net worth' },
 ] as const;
 
 const MORE_NAV_ITEMS = [
-  { href: '/dashboard', label: 'Reports & Charts', icon: BarChart3, description: 'Monthly trends & net worth' },
   { href: '/guide', label: 'User Guide', icon: BookOpen, description: 'Step-by-step app help' },
 ] as const;
 
@@ -225,8 +225,8 @@ export function AppNavbar({
             ) : null}
           </div>
 
-          {/* Center: 4 Calm Core Links Locked in Exact Center (Desktop / Laptop lg+) */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center justify-center gap-1.5">
+          {/* Center: 5 Calm Core Links Locked in Exact Center (Desktop / Laptop lg+) */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center justify-center gap-1">
             {PRIMARY_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isRouteActive(item.href);
@@ -235,7 +235,7 @@ export function AppNavbar({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     active
                       ? 'bg-primary/10 text-primary font-bold'
                       : 'text-muted hover:text-foreground hover:bg-muted/10'
