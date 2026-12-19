@@ -513,42 +513,41 @@ export function AppNavbar({
          ======================================================== */}
       {!hideBottomBar && (
         <>
-          {/* Tablet / Laptop / Desktop Fixed Floating Pill Dock (sm+) */}
+          {/* Tablet / Laptop / Desktop Fixed Bottom-Right Horizontal Icon Dock (sm+) */}
           <div
+            role="group"
             aria-label="Quick transaction actions"
-            className="hidden sm:flex fixed bottom-4 inset-x-0 z-40 justify-center pointer-events-none px-4"
+            className="hidden sm:flex fixed bottom-5 right-5 z-40 items-center gap-2 p-1.5 rounded-full bg-card/95 backdrop-blur-xl border border-border shadow-xl"
           >
-            <div className="pointer-events-auto inline-flex items-center gap-1.5 p-1.5 rounded-full bg-card/90 backdrop-blur-xl border border-border shadow-xl">
-              <button
-                type="button"
-                onClick={triggerIncome}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
-                title="Add Income received"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />
-                <span>Income</span>
-              </button>
+            <button
+              type="button"
+              onClick={triggerIncome}
+              aria-label="Add Income"
+              title="Add Income"
+              className="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+            >
+              <Plus className="w-5 h-5 stroke-[2.75]" aria-hidden="true" />
+            </button>
 
-              <button
-                type="button"
-                onClick={triggerExpense}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
-                title="Record an Expense"
-              >
-                <Minus className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />
-                <span>Expense</span>
-              </button>
+            <button
+              type="button"
+              onClick={triggerExpense}
+              aria-label="Record Expense"
+              title="Record Expense"
+              className="w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+            >
+              <Minus className="w-5 h-5 stroke-[2.75]" aria-hidden="true" />
+            </button>
 
-              <button
-                type="button"
-                onClick={triggerTransfer}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
-                title="Transfer between accounts or record lending"
-              >
-                <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Transfer</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={triggerTransfer}
+              aria-label="Transfer Money"
+              title="Transfer Money"
+              className="w-11 h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+            >
+              <ArrowRightLeft className="w-4.5 h-4.5 stroke-[2.25]" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Mobile 5-Slot Fixed Bottom Dock (sm:hidden) */}
