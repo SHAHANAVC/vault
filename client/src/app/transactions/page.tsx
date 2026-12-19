@@ -109,16 +109,16 @@ function TransactionsContent() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-10 space-y-5 min-w-0">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-24 space-y-5 min-w-0">
         {/* Page Heading */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
               <Receipt className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-              <span>Transactions Ledger</span>
+              <span>Transaction History</span>
             </h1>
             <p className="text-xs text-muted mt-0.5">
-              Search and filter all household income, expenses, transfers and splits
+              Search and filter all household income, expenses, and transfers
             </p>
           </div>
         </div>

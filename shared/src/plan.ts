@@ -4,11 +4,12 @@ import { visibilityEnum } from './visibility';
 
 /**
  * Plan Kinds:
- * - emi: Fixed-amount liability/debt commitment (e.g. laptop on Bajaj EMI). Payments are EXPENSES (category: 'EMI').
+ * - emi: Fixed-amount liability/debt commitment (e.g. loan or insurance EMI). Payments are EXPENSES (category: 'EMI').
  * - kuri: Fixed-month chit fund savings commitment. Payments are TRANSFERS into a Kuri bucket (an asset).
  * - gold_scheme: Jewellery gold savings commitment. Payments are TRANSFERS into a gold_scheme bucket (an asset).
+ * - savings_plan: Fixed-term recurring savings commitment (LIC, RD, Daily Deposit, GDS). Payments transfer to target bucket if linked, or record as Savings expense.
  */
-export const planKindEnum = z.enum(['emi', 'kuri', 'gold_scheme']);
+export const planKindEnum = z.enum(['emi', 'kuri', 'gold_scheme', 'savings_plan']);
 export type PlanKind = z.infer<typeof planKindEnum>;
 
 /**
@@ -16,9 +17,10 @@ export type PlanKind = z.infer<typeof planKindEnum>;
  * Single source of truth across client and server.
  */
 export const PLAN_KIND_LABELS: Record<PlanKind, string> = {
-  emi: 'EMI Plan',
+  emi: 'EMI / Debt',
   kuri: 'Kuri',
   gold_scheme: 'Gold Scheme',
+  savings_plan: 'Savings Plan',
 };
 
 export const planStatusEnum = z.enum(['active', 'completed', 'cancelled']);
@@ -35,9 +37,25 @@ export const createEmiBaseSchema = z.object({
     .trim()
     .min(1, 'Plan name cannot be empty')
     .max(100, 'Plan name cannot exceed 100 characters'),
+  providerName: z.string().trim().max(100, 'Bank / lender name cannot exceed 100 characters').optional(),
+  category: z.string().trim().max(50, 'Category cannot exceed 50 characters').optional(),
   note: z.string().trim().max(300, 'Note cannot exceed 300 characters').optional(),
   totalAmount: paiseAmountSchema,
   monthlyAmount: paiseAmountSchema,
+  totalInstallments: z
+    .number()
+    .int('Total installments must be an integer')
+    .min(1, 'EMI must have at least 1 installment')
+    .max(360, 'EMI installments cannot exceed 360 months')
+    .optional(),
+  initialPaidInstallments: z
+    .number()
+    .int('Already paid installments must be an integer')
+    .nonnegative('Already paid installments cannot be negative')
+    .max(360)
+    .optional(),
+  initialPaidAmount: nonNegativePaiseSchema.optional(),
+  initialLastPaidDate: isoDateSchema.optional(),
   startDate: isoDateSchema,
   dueDay: z
     .number({ required_error: 'Due day is required' })
@@ -54,13 +72,32 @@ export const createEmiBaseSchema = z.object({
   visibility: visibilityEnum.default('shared'),
 });
 
-export const createEmiPlanSchema = createEmiBaseSchema.refine(
-  (data) => data.monthlyAmount <= data.totalAmount,
-  {
-    message: 'Monthly installment cannot exceed total amount',
-    path: ['monthlyAmount'],
+export const createEmiPlanSchema = createEmiBaseSchema.superRefine((data, ctx) => {
+  if (data.monthlyAmount > data.totalAmount) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Monthly installment cannot exceed total amount',
+      path: ['monthlyAmount'],
+    });
   }
-);
+  if ((data.initialPaidAmount ?? 0) > data.totalAmount) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Already paid amount cannot exceed total amount',
+      path: ['initialPaidAmount'],
+    });
+  }
+  if (
+    data.totalInstallments !== undefined &&
+    (data.initialPaidInstallments ?? 0) > data.totalInstallments
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Already paid installments cannot exceed total installments',
+      path: ['initialPaidInstallments'],
+    });
+  }
+});
 
 export const createKuriBaseSchema = z.object({
   kind: z.literal('kuri'),
@@ -69,6 +106,8 @@ export const createKuriBaseSchema = z.object({
     .trim()
     .min(1, 'Kuri name cannot be empty')
     .max(100, 'Kuri name cannot exceed 100 characters'),
+  providerName: z.string().trim().max(100, 'Organizer name cannot exceed 100 characters').optional(),
+  category: z.string().trim().max(50, 'Category cannot exceed 50 characters').optional(),
   note: z.string().trim().max(300, 'Note cannot exceed 300 characters').optional(),
   monthlyAmount: paiseAmountSchema,
   totalInstallments: z
@@ -76,6 +115,14 @@ export const createKuriBaseSchema = z.object({
     .int('Total installments must be an integer')
     .min(1, 'Kuri must have at least 1 installment')
     .max(120, 'Kuri installments cannot exceed 120 months'),
+  initialPaidInstallments: z
+    .number()
+    .int('Already paid installments must be an integer')
+    .nonnegative('Already paid installments cannot be negative')
+    .max(120)
+    .optional(),
+  initialPaidAmount: nonNegativePaiseSchema.optional(),
+  initialLastPaidDate: isoDateSchema.optional(),
   startDate: isoDateSchema,
   dueDay: z
     .number({ required_error: 'Due day is required' })
@@ -93,13 +140,22 @@ export const createKuriBaseSchema = z.object({
   visibility: visibilityEnum.default('shared'),
 });
 
-export const createKuriPlanSchema = createKuriBaseSchema.refine(
-  (data) => data.payFromBucketId !== data.kuriBucketId,
-  {
-    message: 'Payment source bucket and Kuri asset bucket must be different',
-    path: ['kuriBucketId'],
+export const createKuriPlanSchema = createKuriBaseSchema.superRefine((data, ctx) => {
+  if (data.payFromBucketId === data.kuriBucketId) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Payment source bucket and Kuri asset bucket must be different',
+      path: ['kuriBucketId'],
+    });
   }
-);
+  if ((data.initialPaidInstallments ?? 0) > data.totalInstallments) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Already paid installments cannot exceed total installments',
+      path: ['initialPaidInstallments'],
+    });
+  }
+});
 
 export const createGoldSchemeBaseSchema = z.object({
   kind: z.literal('gold_scheme'),
@@ -109,6 +165,8 @@ export const createGoldSchemeBaseSchema = z.object({
     .min(1, 'Plan name cannot be empty')
     .max(100, 'Plan name cannot exceed 100 characters'),
   jewellerName: z.string().trim().max(100, 'Jeweller name cannot exceed 100 characters').optional(),
+  providerName: z.string().trim().max(100, 'Provider name cannot exceed 100 characters').optional(),
+  category: z.string().trim().max(50, 'Category cannot exceed 50 characters').optional(),
   note: z.string().trim().max(300, 'Note cannot exceed 300 characters').optional(),
   monthlyAmount: paiseAmountSchema,
   totalInstallments: z
@@ -116,6 +174,14 @@ export const createGoldSchemeBaseSchema = z.object({
     .int('Total installments must be an integer')
     .min(1, 'Gold scheme must have at least 1 installment')
     .max(120, 'Gold scheme installments cannot exceed 120 months'),
+  initialPaidInstallments: z
+    .number()
+    .int('Already paid installments must be an integer')
+    .nonnegative('Already paid installments cannot be negative')
+    .max(120)
+    .optional(),
+  initialPaidAmount: nonNegativePaiseSchema.optional(),
+  initialLastPaidDate: isoDateSchema.optional(),
   bonusAmount: nonNegativePaiseSchema.default(0).optional(),
   startDate: isoDateSchema,
   dueDay: z
@@ -134,16 +200,114 @@ export const createGoldSchemeBaseSchema = z.object({
   visibility: visibilityEnum.default('shared'),
 });
 
-export const createGoldSchemePlanSchema = createGoldSchemeBaseSchema.refine(
-  (data) => data.payFromBucketId !== data.goldBucketId,
-  {
-    message: 'Payment source bucket and Gold scheme asset bucket must be different',
-    path: ['goldBucketId'],
+export const createGoldSchemePlanSchema = createGoldSchemeBaseSchema.superRefine((data, ctx) => {
+  if (data.payFromBucketId === data.goldBucketId) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Payment source bucket and Gold scheme asset bucket must be different',
+      path: ['goldBucketId'],
+    });
   }
-);
+  if ((data.initialPaidInstallments ?? 0) > data.totalInstallments) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Already paid installments cannot exceed total installments',
+      path: ['initialPaidInstallments'],
+    });
+  }
+});
+
+export const createSavingsPlanBaseSchema = z.object({
+  kind: z.literal('savings_plan'),
+  name: z
+    .string({ required_error: 'Savings plan name is required' })
+    .trim()
+    .min(1, 'Savings plan name cannot be empty')
+    .max(100, 'Plan name cannot exceed 100 characters'),
+  providerName: z.string().trim().max(100, 'Institution / bank name cannot exceed 100 characters').optional(),
+  category: z.string().trim().max(50, 'Category cannot exceed 50 characters').optional(),
+  note: z.string().trim().max(300, 'Note cannot exceed 300 characters').optional(),
+  totalAmount: paiseAmountSchema.optional(),
+  monthlyAmount: paiseAmountSchema,
+  totalInstallments: z
+    .number()
+    .int('Total installments must be an integer')
+    .min(1, 'Savings plan must have at least 1 installment')
+    .max(360, 'Savings plan installments cannot exceed 360 months')
+    .optional(),
+  savingsBucketId: objectIdSchema.optional(),
+  initialPaidInstallments: z
+    .number()
+    .int('Already paid installments must be an integer')
+    .nonnegative('Already paid installments cannot be negative')
+    .max(360)
+    .optional(),
+  initialPaidAmount: nonNegativePaiseSchema.optional(),
+  initialLastPaidDate: isoDateSchema.optional(),
+  startDate: isoDateSchema,
+  dueDay: z
+    .number({ required_error: 'Due day is required' })
+    .int('Due day must be an integer')
+    .min(1, 'Due day must be between 1 and 31')
+    .max(31, 'Due day must be between 1 and 31'),
+  payFromBucketId: objectIdSchema,
+  reminderDaysBefore: z
+    .number()
+    .int()
+    .min(0, 'Reminder days must be between 0 and 7')
+    .max(7, 'Reminder days must be between 0 and 7')
+    .default(3),
+  visibility: visibilityEnum.default('shared'),
+});
+
+export const createSavingsPlanSchema = createSavingsPlanBaseSchema.superRefine((data, ctx) => {
+  if (data.totalAmount === undefined && data.totalInstallments === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Provide either Target Total Amount or Total Installments',
+      path: ['totalAmount'],
+    });
+  }
+  if (data.totalAmount !== undefined && data.monthlyAmount > data.totalAmount) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Monthly installment cannot exceed target total amount',
+      path: ['monthlyAmount'],
+    });
+  }
+  if (data.totalAmount !== undefined && (data.initialPaidAmount ?? 0) > data.totalAmount) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Already paid amount cannot exceed target total amount',
+      path: ['initialPaidAmount'],
+    });
+  }
+  if (
+    data.totalInstallments !== undefined &&
+    (data.initialPaidInstallments ?? 0) > data.totalInstallments
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Already paid installments cannot exceed total installments',
+      path: ['initialPaidInstallments'],
+    });
+  }
+  if (data.savingsBucketId && data.savingsBucketId === data.payFromBucketId) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Payment source account and Savings bucket must be different',
+      path: ['savingsBucketId'],
+    });
+  }
+});
 
 export const createPlanSchema = z
-  .discriminatedUnion('kind', [createEmiBaseSchema, createKuriBaseSchema, createGoldSchemeBaseSchema])
+  .discriminatedUnion('kind', [
+    createEmiBaseSchema,
+    createKuriBaseSchema,
+    createGoldSchemeBaseSchema,
+    createSavingsPlanBaseSchema,
+  ])
   .superRefine((data, ctx) => {
     if (data.kind === 'emi') {
       if (data.monthlyAmount > data.totalAmount) {
@@ -151,6 +315,23 @@ export const createPlanSchema = z
           code: z.ZodIssueCode.custom,
           message: 'Monthly installment cannot exceed total amount',
           path: ['monthlyAmount'],
+        });
+      }
+      if ((data.initialPaidAmount ?? 0) > data.totalAmount) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Already paid amount cannot exceed total amount',
+          path: ['initialPaidAmount'],
+        });
+      }
+      if (
+        data.totalInstallments !== undefined &&
+        (data.initialPaidInstallments ?? 0) > data.totalInstallments
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Already paid installments cannot exceed total installments',
+          path: ['initialPaidInstallments'],
         });
       }
     } else if (data.kind === 'kuri') {
@@ -161,6 +342,13 @@ export const createPlanSchema = z
           path: ['kuriBucketId'],
         });
       }
+      if ((data.initialPaidInstallments ?? 0) > data.totalInstallments) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Already paid installments cannot exceed total installments',
+          path: ['initialPaidInstallments'],
+        });
+      }
     } else if (data.kind === 'gold_scheme') {
       if (data.payFromBucketId === data.goldBucketId) {
         ctx.addIssue({
@@ -169,12 +357,59 @@ export const createPlanSchema = z
           path: ['goldBucketId'],
         });
       }
+      if ((data.initialPaidInstallments ?? 0) > data.totalInstallments) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Already paid installments cannot exceed total installments',
+          path: ['initialPaidInstallments'],
+        });
+      }
+    } else if (data.kind === 'savings_plan') {
+      if (data.totalAmount === undefined && data.totalInstallments === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Provide either Target Total Amount or Total Installments',
+          path: ['totalAmount'],
+        });
+      }
+      if (data.totalAmount !== undefined && data.monthlyAmount > data.totalAmount) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Monthly installment cannot exceed target total amount',
+          path: ['monthlyAmount'],
+        });
+      }
+      if (data.totalAmount !== undefined && (data.initialPaidAmount ?? 0) > data.totalAmount) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Already paid amount cannot exceed target total amount',
+          path: ['initialPaidAmount'],
+        });
+      }
+      if (
+        data.totalInstallments !== undefined &&
+        (data.initialPaidInstallments ?? 0) > data.totalInstallments
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Already paid installments cannot exceed total installments',
+          path: ['initialPaidInstallments'],
+        });
+      }
+      if (data.savingsBucketId && data.savingsBucketId === data.payFromBucketId) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Payment source account and Savings bucket must be different',
+          path: ['savingsBucketId'],
+        });
+      }
     }
   });
 
 export type CreateEmiPlanInput = z.infer<typeof createEmiPlanSchema>;
 export type CreateKuriPlanInput = z.infer<typeof createKuriPlanSchema>;
 export type CreateGoldSchemePlanInput = z.infer<typeof createGoldSchemePlanSchema>;
+export type CreateSavingsPlanInput = z.infer<typeof createSavingsPlanSchema>;
 export type CreatePlanInput = z.infer<typeof createPlanSchema>;
 
 /* ==========================================================================
@@ -183,13 +418,15 @@ export type CreatePlanInput = z.infer<typeof createPlanSchema>;
 
 export const updatePlanSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
+  providerName: z.string().trim().max(100).optional(),
+  category: z.string().trim().max(50).optional(),
   note: z.string().trim().max(300).optional(),
   reminderDaysBefore: z.number().int().min(0).max(7).optional(),
   payFromBucketId: objectIdSchema.optional(),
   // Immutable if any payments have been recorded:
   totalAmount: paiseAmountSchema.optional(),
   monthlyAmount: paiseAmountSchema.optional(),
-  totalInstallments: z.number().int().min(1).max(120).optional(),
+  totalInstallments: z.number().int().min(1).max(360).optional(),
   dueDay: z.number().int().min(1).max(31).optional(),
   startDate: isoDateSchema.optional(),
 });
@@ -274,12 +511,17 @@ export const publicPlanSchema = z.object({
   ownerName: z.string().optional(),
   kind: planKindEnum,
   name: z.string(),
+  providerName: z.string().optional(),
+  category: z.string().optional(),
   note: z.string().optional(),
   totalAmount: paiseAmountSchema,
   monthlyAmount: paiseAmountSchema,
   totalInstallments: z.number().int().positive(),
   paidInstallments: z.number().int().nonnegative(),
   paidAmount: z.number().int().nonnegative(),
+  initialPaidInstallments: z.number().int().nonnegative().optional(),
+  initialPaidAmount: z.number().int().nonnegative().optional(),
+  lastPaidDate: isoDateSchema.optional(),
   dueDay: z.number().int().min(1).max(31),
   startDate: isoDateSchema,
   payFromBucketId: objectIdSchema,
@@ -291,6 +533,8 @@ export const publicPlanSchema = z.object({
   bonusRecorded: z.boolean().optional(),
   goldBucketId: objectIdSchema.optional(),
   goldBucketName: z.string().optional(),
+  savingsBucketId: objectIdSchema.optional(),
+  savingsBucketName: z.string().optional(),
   redeemRecorded: z.boolean().optional(),
   redeemOption: z.enum(['jewellery', 'cash_refund']).optional(),
   reminderDaysBefore: z.number().int().min(0).max(7),
@@ -302,6 +546,7 @@ export const publicPlanSchema = z.object({
   nextInstallmentNumber: z.number().int().positive().optional(),
   nextInstallmentAmount: z.number().int().positive().optional(),
   nextDueDate: isoDateSchema.optional(),
+  estimatedEndDate: isoDateSchema.optional(),
   remainingAmount: z.number().int().nonnegative(),
   remainingInstallments: z.number().int().nonnegative(),
   createdAt: isoDateSchema,
@@ -369,8 +614,7 @@ export function getDaysInMonth(year: number, month: number): number {
 /**
  * Computes total number of installments.
  * For EMI: Math.ceil(totalAmount / monthlyAmount)
- * For Kuri: totalInstallments
- * For Gold Scheme: totalInstallments
+ * For Kuri / Gold Scheme / Savings Plan: explicit installmentsCount or derived from totalAmount
  */
 export function calculateInstallmentsCount(
   kind: PlanKind,
@@ -381,26 +625,151 @@ export function calculateInstallmentsCount(
   if (kind === 'kuri' || kind === 'gold_scheme') {
     return installmentsCount && installmentsCount > 0 ? installmentsCount : 1;
   }
+  if (kind === 'savings_plan') {
+    if (installmentsCount && installmentsCount > 0) return installmentsCount;
+    if (monthlyAmount <= 0 || totalAmount <= 0) return 1;
+    return Math.ceil(totalAmount / monthlyAmount);
+  }
+  if (installmentsCount && installmentsCount > 0) {
+    return installmentsCount;
+  }
   if (monthlyAmount <= 0) return 1;
   return Math.ceil(totalAmount / monthlyAmount);
 }
 
 /**
+ * Resolves initial totals and pre-Vault paid state when creating any Plan.
+ * Shared single source of truth between frontend Schedule Preview and backend PlanService.
+ */
+export function resolvePlanCreationSchedule(input: {
+  kind: PlanKind;
+  totalAmount?: number;
+  monthlyAmount: number;
+  totalInstallments?: number;
+  initialPaidInstallments?: number;
+  initialPaidAmount?: number;
+}): {
+  totalAmount: number;
+  totalInstallments: number;
+  paidInstallments: number;
+  paidAmount: number;
+  remainingAmount: number;
+  remainingInstallments: number;
+} {
+  let totalAmount = input.totalAmount ?? 0;
+  let totalInstallments = input.totalInstallments ?? 0;
+  const initInst = Math.max(0, input.initialPaidInstallments ?? 0);
+  const initAmtRaw = input.initialPaidAmount;
+
+  if (input.kind === 'kuri' || input.kind === 'gold_scheme') {
+    totalInstallments = Math.max(1, totalInstallments || 1);
+    totalAmount = input.monthlyAmount * totalInstallments;
+    const paidInstallments = Math.min(initInst, totalInstallments);
+    const paidAmount =
+      initAmtRaw !== undefined
+        ? Math.min(initAmtRaw, totalAmount)
+        : Math.min(paidInstallments * input.monthlyAmount, totalAmount);
+    return {
+      totalAmount,
+      totalInstallments,
+      paidInstallments,
+      paidAmount,
+      remainingAmount: Math.max(0, totalAmount - paidAmount),
+      remainingInstallments: Math.max(0, totalInstallments - paidInstallments),
+    };
+  }
+
+  if (input.kind === 'savings_plan') {
+    if (totalAmount <= 0) {
+      totalInstallments = Math.max(1, totalInstallments || 1);
+      totalAmount = input.monthlyAmount * totalInstallments;
+    }
+    const paidAmount =
+      initAmtRaw !== undefined
+        ? Math.min(initAmtRaw, totalAmount)
+        : Math.min(initInst * input.monthlyAmount, totalAmount);
+    const paidInstallments =
+      input.initialPaidInstallments !== undefined
+        ? initInst
+        : input.monthlyAmount > 0
+        ? Math.floor(paidAmount / input.monthlyAmount)
+        : 0;
+    const remainingAmount = Math.max(0, totalAmount - paidAmount);
+    if (!totalInstallments) {
+      const remInst =
+        remainingAmount > 0 && input.monthlyAmount > 0
+          ? Math.ceil(remainingAmount / input.monthlyAmount)
+          : 0;
+      totalInstallments = Math.max(1, paidInstallments + remInst);
+    }
+    totalInstallments = Math.max(totalInstallments, paidInstallments);
+    return {
+      totalAmount,
+      totalInstallments,
+      paidInstallments: Math.min(paidInstallments, totalInstallments),
+      paidAmount,
+      remainingAmount,
+      remainingInstallments: Math.max(0, totalInstallments - paidInstallments),
+    };
+  }
+
+  // kind === 'emi'
+  totalAmount = Math.max(1, totalAmount);
+  const paidAmount =
+    initAmtRaw !== undefined
+      ? Math.min(initAmtRaw, totalAmount)
+      : Math.min(initInst * input.monthlyAmount, totalAmount);
+  const paidInstallments =
+    input.initialPaidInstallments !== undefined
+      ? initInst
+      : input.monthlyAmount > 0
+      ? Math.floor(paidAmount / input.monthlyAmount)
+      : 0;
+  const remainingAmount = Math.max(0, totalAmount - paidAmount);
+
+  if (!totalInstallments) {
+    if (paidInstallments > 0 || paidAmount > 0) {
+      const remInst =
+        remainingAmount > 0 && input.monthlyAmount > 0
+          ? Math.ceil(remainingAmount / input.monthlyAmount)
+          : 0;
+      totalInstallments = Math.max(1, paidInstallments + remInst);
+    } else {
+      totalInstallments = calculateInstallmentsCount('emi', totalAmount, input.monthlyAmount);
+    }
+  }
+  totalInstallments = Math.max(1, totalInstallments, paidInstallments);
+  const clampedPaidInstallments = Math.min(paidInstallments, totalInstallments);
+
+  return {
+    totalAmount,
+    totalInstallments,
+    paidInstallments: clampedPaidInstallments,
+    paidAmount,
+    remainingAmount,
+    remainingInstallments: Math.max(0, totalInstallments - clampedPaidInstallments),
+  };
+}
+
+/**
  * Computes the amount due for the next installment.
- * For EMI: The last installment is the remaining balance (e.g., total 42,000, monthly 5,000 -> 9th is 2,000).
- * For Kuri: monthlyAmount.
- * For Gold Scheme: monthlyAmount.
+ * For EMI & Savings Plan: The last installment settles the exact remaining balance.
+ * For Kuri / Gold Scheme: monthlyAmount.
  */
 export function calculateNextInstallmentAmount(
   kind: PlanKind,
   totalAmount: number,
   monthlyAmount: number,
-  paidAmount: number
+  paidAmount: number,
+  isFinalInstallment = false
 ): number {
   if (kind === 'kuri' || kind === 'gold_scheme') {
     return monthlyAmount;
   }
   const remaining = Math.max(0, totalAmount - paidAmount);
+  if (isFinalInstallment && remaining > 0) {
+    return remaining;
+  }
   return Math.min(monthlyAmount, remaining);
 }
 
@@ -466,13 +835,19 @@ export function calculatePlanDerivedState(plan: {
   nextInstallmentNumber: number | undefined;
   nextInstallmentAmount: number | undefined;
   nextDueDate: string | undefined;
+  estimatedEndDate: string;
   isCompleted: boolean;
 } {
   const remainingAmount = Math.max(0, plan.totalAmount - plan.paidAmount);
   const remainingInstallments = Math.max(0, plan.totalInstallments - plan.paidInstallments);
+  const estimatedEndDate = calculateNextDueDate(
+    plan.startDate,
+    plan.dueDay,
+    Math.max(0, plan.totalInstallments - 1)
+  );
 
   let isCompleted = false;
-  if (plan.kind === 'emi') {
+  if (plan.kind === 'emi' || plan.kind === 'savings_plan') {
     isCompleted = plan.paidAmount >= plan.totalAmount || plan.paidInstallments >= plan.totalInstallments;
   } else if (plan.kind === 'kuri') {
     isCompleted = plan.paidInstallments >= plan.totalInstallments && Boolean(plan.payoutRecorded);
@@ -487,16 +862,19 @@ export function calculatePlanDerivedState(plan: {
       nextInstallmentNumber: undefined,
       nextInstallmentAmount: undefined,
       nextDueDate: undefined,
+      estimatedEndDate,
       isCompleted: true,
     };
   }
 
   const nextInstallmentNumber = plan.paidInstallments + 1;
+  const isFinalInstallment = remainingInstallments <= 1;
   const nextInstallmentAmount = calculateNextInstallmentAmount(
     plan.kind,
     plan.totalAmount,
     plan.monthlyAmount,
-    plan.paidAmount
+    plan.paidAmount,
+    isFinalInstallment
   );
   const nextDueDate = calculateNextDueDate(plan.startDate, plan.dueDay, plan.paidInstallments);
 
@@ -506,6 +884,7 @@ export function calculatePlanDerivedState(plan: {
     nextInstallmentNumber,
     nextInstallmentAmount,
     nextDueDate,
+    estimatedEndDate,
     isCompleted,
   };
 }

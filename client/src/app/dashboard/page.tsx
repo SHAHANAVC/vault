@@ -309,7 +309,7 @@ export default function DashboardPage() {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-10 space-y-5 min-w-0">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-24 space-y-5 min-w-0">
         {/* Live Phase 7 EMI & Kuri Alerts & Shortfalls */}
         <DashboardAlertsBanner
           onOpenTransfer={(data) => {

@@ -24,6 +24,7 @@ import {
   ArrowRightLeft,
   ChevronRight,
   Edit2,
+  Landmark,
 } from 'lucide-react';
 
 interface PlanCardProps {
@@ -53,12 +54,15 @@ export function PlanCard({
   const isCancelled = plan.status === 'cancelled';
   const isKuri = plan.kind === 'kuri';
   const isGoldScheme = plan.kind === 'gold_scheme';
+  const isSavingsPlan = plan.kind === 'savings_plan';
 
   // Calculate progress percentage
   const percentage = plan.totalAmount > 0 ? Math.min(100, Math.round((plan.paidAmount / plan.totalAmount) * 100)) : 0;
 
   // Next due date display
   const nextDueDateObj = plan.nextDueDate ? new Date(plan.nextDueDate) : null;
+  const estimatedEndObj = plan.estimatedEndDate ? new Date(plan.estimatedEndDate) : null;
+  const lastPaidObj = plan.lastPaidDate ? new Date(plan.lastPaidDate) : null;
   const today = new Date();
   const isOverdue =
     nextDueDateObj &&
@@ -84,6 +88,21 @@ export function PlanCard({
       })
     : 'None';
 
+  const formattedEndMonth = estimatedEndObj
+    ? estimatedEndObj.toLocaleDateString('en-IN', {
+        month: 'short',
+        year: 'numeric',
+      })
+    : '—';
+
+  const formattedLastPaid = lastPaidObj
+    ? lastPaidObj.toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
+
   return (
     <div
       className={`rounded-3xl border p-4 sm:p-5 transition-all duration-200 bg-card flex flex-col justify-between shadow-2xs hover:shadow-md min-w-0 ${
@@ -104,6 +123,8 @@ export function PlanCard({
                   ? 'bg-yellow-500/10 border-yellow-500/20 text-yellow-600 dark:text-yellow-400'
                   : isKuri
                   ? 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400'
+                  : isSavingsPlan
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                   : 'bg-primary/10 border-primary/20 text-primary'
               }`}
             >
@@ -111,6 +132,8 @@ export function PlanCard({
                 <Sparkles className="w-5 h-5" />
               ) : isKuri ? (
                 <PiggyBank className="w-5 h-5" />
+              ) : isSavingsPlan ? (
+                <Landmark className="w-5 h-5" />
               ) : (
                 <CreditCard className="w-5 h-5" />
               )}
@@ -125,11 +148,17 @@ export function PlanCard({
               </Link>
               <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-sans uppercase shrink-0">
-                  {isGoldScheme ? 'Gold Scheme' : isKuri ? 'Kuri Chit' : 'EMI Plan'}
+                  {isGoldScheme
+                    ? 'Gold Scheme'
+                    : isKuri
+                    ? 'Chit / Kuri'
+                    : isSavingsPlan
+                    ? plan.category || 'Savings Plan'
+                    : plan.category || 'Loan EMI'}
                 </span>
-                {plan.jewellerName && (
+                {(plan.providerName || plan.jewellerName) && (
                   <span className="text-[10px] font-medium text-muted bg-muted/10 px-1.5 py-0.5 rounded-md border border-border/40 truncate max-w-[120px]">
-                    {plan.jewellerName}
+                    {plan.providerName || plan.jewellerName}
                   </span>
                 )}
                 <span className="text-[10px] text-muted flex items-center gap-1 shrink-0">
@@ -182,9 +211,11 @@ export function PlanCard({
 
         {/* Progress Bar & Installment Numbers */}
         <div className="space-y-1.5 mb-4">
-          <div className="flex items-center justify-between text-xs font-medium">
+          <div className="flex items-center justify-between text-xs font-medium gap-2">
             <span className="text-muted">
-              {plan.paidInstallments} of {plan.totalInstallments} installments
+              {isCompleted
+                ? `${plan.totalInstallments} of ${plan.totalInstallments} done`
+                : `${plan.remainingInstallments} months left (${plan.paidInstallments}/${plan.totalInstallments})`}
             </span>
             <span className="font-mono text-foreground font-semibold">{percentage}%</span>
           </div>
@@ -281,6 +312,28 @@ export function PlanCard({
                   <span className="text-muted">Pending Installments</span>
                 )}
               </span>
+            </div>
+          )}
+
+          {isSavingsPlan && plan.savingsBucketName && (
+            <div className="flex items-center justify-between">
+              <span className="text-muted">Savings Pool</span>
+              <span className="font-semibold text-foreground flex items-center gap-1">
+                <Landmark className="w-3.5 h-3.5 text-emerald-500" />
+                {plan.savingsBucketName}
+              </span>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between">
+            <span className="text-muted">{isCompleted ? 'Ended On' : 'Ends By'}</span>
+            <span className="font-semibold text-primary">{formattedEndMonth}</span>
+          </div>
+
+          {formattedLastPaid && (
+            <div className="flex items-center justify-between">
+              <span className="text-muted">Last Paid</span>
+              <span className="font-medium text-foreground">{formattedLastPaid}</span>
             </div>
           )}
 

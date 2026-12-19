@@ -14,6 +14,7 @@ import {
   calculateNextInstallmentAmount,
   calculateNextDueDate,
   calculatePlanDerivedState,
+  resolvePlanCreationSchedule,
   formatINR,
 } from '@vault/shared';
 import { Plan, IPlan } from '../models/Plan';
@@ -131,6 +132,7 @@ export class PlanService {
     const payBucket = bucketsMap.get(plan.payFromBucketId.toString());
     const kuriBucket = plan.kuriBucketId ? bucketsMap.get(plan.kuriBucketId.toString()) : undefined;
     const goldBucket = plan.goldBucketId ? bucketsMap.get(plan.goldBucketId.toString()) : undefined;
+    const savingsBucket = plan.savingsBucketId ? bucketsMap.get(plan.savingsBucketId.toString()) : undefined;
     const owner = usersMap.get(plan.ownerId.toString());
 
     return {
@@ -140,12 +142,17 @@ export class PlanService {
       ownerName: owner?.name,
       kind: plan.kind,
       name: plan.name,
+      providerName: plan.providerName,
+      category: plan.category,
       note: plan.note,
       totalAmount: plan.totalAmount,
       monthlyAmount: plan.monthlyAmount,
       totalInstallments: plan.totalInstallments,
       paidInstallments: plan.paidInstallments,
       paidAmount: plan.paidAmount,
+      initialPaidInstallments: plan.initialPaidInstallments ?? 0,
+      initialPaidAmount: plan.initialPaidAmount ?? 0,
+      lastPaidDate: plan.lastPaidDate?.toISOString(),
       dueDay: plan.dueDay,
       startDate: plan.startDate.toISOString(),
       payFromBucketId: plan.payFromBucketId.toString(),
@@ -157,6 +164,8 @@ export class PlanService {
       bonusRecorded: plan.bonusRecorded,
       goldBucketId: plan.goldBucketId?.toString(),
       goldBucketName: goldBucket?.name,
+      savingsBucketId: plan.savingsBucketId?.toString(),
+      savingsBucketName: savingsBucket?.name,
       redeemRecorded: plan.redeemRecorded,
       redeemOption: plan.redeemOption,
       reminderDaysBefore: plan.reminderDaysBefore,
@@ -167,6 +176,7 @@ export class PlanService {
       nextInstallmentNumber: derived.nextInstallmentNumber,
       nextInstallmentAmount: derived.nextInstallmentAmount,
       nextDueDate: derived.nextDueDate,
+      estimatedEndDate: derived.estimatedEndDate,
       remainingAmount: derived.remainingAmount,
       remainingInstallments: derived.remainingInstallments,
       createdAt: plan.createdAt.toISOString(),
@@ -193,18 +203,13 @@ export class PlanService {
       throw new BadRequestError(`Bucket "${payFromBucket.name}" is archived and cannot be used for plans`);
     }
 
-    let totalAmount = 0;
-    let totalInstallments = 0;
     let kuriBucketId: Types.ObjectId | undefined = undefined;
     let goldBucketId: Types.ObjectId | undefined = undefined;
+    let savingsBucketId: Types.ObjectId | undefined = undefined;
     let jewellerName: string | undefined = undefined;
     let bonusAmount = 0;
 
-    if (input.kind === 'emi') {
-      totalAmount = input.totalAmount;
-      totalInstallments = calculateInstallmentsCount('emi', input.totalAmount, input.monthlyAmount);
-    } else if (input.kind === 'kuri') {
-      // kuri
+    if (input.kind === 'kuri') {
       const kuriBucket = await Bucket.findOne({
         _id: new Types.ObjectId(input.kuriBucketId),
         householdId: new Types.ObjectId(householdId),
@@ -219,10 +224,7 @@ export class PlanService {
         throw new BadRequestError(`Kuri bucket "${kuriBucket.name}" is archived`);
       }
       kuriBucketId = kuriBucket._id;
-      totalInstallments = input.totalInstallments;
-      totalAmount = input.monthlyAmount * input.totalInstallments;
-    } else {
-      // gold_scheme
+    } else if (input.kind === 'gold_scheme') {
       const goldBucket = await Bucket.findOne({
         _id: new Types.ObjectId(input.goldBucketId),
         householdId: new Types.ObjectId(householdId),
@@ -237,35 +239,66 @@ export class PlanService {
         throw new BadRequestError(`Gold scheme bucket "${goldBucket.name}" is archived`);
       }
       goldBucketId = goldBucket._id;
-      totalInstallments = input.totalInstallments;
-      totalAmount = input.monthlyAmount * input.totalInstallments;
       jewellerName = input.jewellerName;
       bonusAmount = input.bonusAmount ?? 0;
+    } else if (input.kind === 'savings_plan' && input.savingsBucketId) {
+      const targetBucket = await Bucket.findOne({
+        _id: new Types.ObjectId(input.savingsBucketId),
+        householdId: new Types.ObjectId(householdId),
+      });
+      if (!targetBucket) {
+        throw new NotFoundError('Target savings bucket not found');
+      }
+      if (targetBucket.isArchived) {
+        throw new BadRequestError(`Savings bucket "${targetBucket.name}" is archived`);
+      }
+      savingsBucketId = targetBucket._id;
     }
+
+    const schedule = resolvePlanCreationSchedule({
+      kind: input.kind,
+      totalAmount: 'totalAmount' in input ? input.totalAmount : undefined,
+      monthlyAmount: input.monthlyAmount,
+      totalInstallments: 'totalInstallments' in input ? input.totalInstallments : undefined,
+      initialPaidInstallments: input.initialPaidInstallments,
+      initialPaidAmount: input.initialPaidAmount,
+    });
+
+    const isInitiallyCompleted =
+      (input.kind === 'emi' || input.kind === 'savings_plan') &&
+      (schedule.paidAmount >= schedule.totalAmount ||
+        schedule.paidInstallments >= schedule.totalInstallments);
 
     const plan = new Plan({
       householdId: new Types.ObjectId(householdId),
       ownerId: new Types.ObjectId(ownerId),
       kind: input.kind,
       name: input.name,
+      providerName: input.providerName,
+      category: input.category,
       note: input.note,
-      totalAmount,
+      totalAmount: schedule.totalAmount,
       monthlyAmount: input.monthlyAmount,
-      totalInstallments,
-      paidInstallments: 0,
-      paidAmount: 0,
+      totalInstallments: schedule.totalInstallments,
+      paidInstallments: schedule.paidInstallments,
+      paidAmount: schedule.paidAmount,
+      initialPaidInstallments: schedule.paidInstallments,
+      initialPaidAmount: schedule.paidAmount,
+      lastPaidDate: input.initialLastPaidDate ? new Date(input.initialLastPaidDate) : undefined,
       dueDay: input.dueDay,
       startDate: new Date(input.startDate),
       payFromBucketId: new Types.ObjectId(input.payFromBucketId),
       kuriBucketId,
       goldBucketId,
+      savingsBucketId,
       jewellerName,
       bonusAmount,
       bonusRecorded: false,
       redeemRecorded: false,
       reminderDaysBefore: input.reminderDaysBefore ?? 3,
       visibility: input.visibility ?? 'shared',
-      status: 'active',
+      status: isInitiallyCompleted ? 'completed' : 'active',
+      completedAt: isInitiallyCompleted ? new Date() : undefined,
       payoutRecorded: false,
     });
 
@@ -386,6 +419,8 @@ export class PlanService {
     }
 
     if (input.name) plan.name = input.name;
+    if (input.providerName !== undefined) plan.providerName = input.providerName;
+    if (input.category !== undefined) plan.category = input.category;
     if (input.note !== undefined) plan.note = input.note;
     if (input.reminderDaysBefore !== undefined) plan.reminderDaysBefore = input.reminderDaysBefore;
 
@@ -554,16 +589,20 @@ export class PlanService {
       }
 
       // Compute installment amount to pay
+      const isFinalInstallment = nextInstallmentNumber >= plan.totalInstallments;
       let amountToPay = 0;
-      if (plan.kind === 'emi') {
-        amountToPay = calculateNextInstallmentAmount(
-          'emi',
-          plan.totalAmount,
-          plan.monthlyAmount,
-          plan.paidAmount
-        );
+      if (plan.kind === 'emi' || plan.kind === 'savings_plan') {
+        amountToPay =
+          input.amount ||
+          calculateNextInstallmentAmount(
+            plan.kind,
+            plan.totalAmount,
+            plan.monthlyAmount,
+            plan.paidAmount,
+            isFinalInstallment
+          );
       } else {
-        // kuri
+        // kuri or gold_scheme
         amountToPay = input.amount || plan.monthlyAmount;
       }
 
@@ -576,7 +615,7 @@ export class PlanService {
       let createdTx: ITransaction;
 
       if (plan.kind === 'emi') {
-        // EMI is an EXPENSE from payFromBucketId (category: 'EMI')
+        // EMI is an EXPENSE from payFromBucketId (category: plan.category || 'EMI')
         await this.atomicDebit(plan.payFromBucketId, householdId, amountToPay, session);
 
         createdTx = new Transaction({
@@ -584,7 +623,7 @@ export class PlanService {
           type: 'expense',
           amount: amountToPay,
           fromBucketId: plan.payFromBucketId,
-          category: 'EMI',
+          category: plan.category || 'EMI',
           purpose: `${plan.name} - Installment ${nextInstallmentNumber}/${plan.totalInstallments}`,
           date: txDate,
           createdBy: new Types.ObjectId(viewerId),
@@ -615,7 +654,7 @@ export class PlanService {
           idempotencyKey: input.idempotencyKey,
         });
         await createdTx.save({ session: session || undefined });
-      } else {
+      } else if (plan.kind === 'gold_scheme') {
         // Gold Scheme is a TRANSFER from payFromBucketId into goldBucketId (asset)
         await this.atomicDebit(plan.payFromBucketId, householdId, amountToPay, session);
         await this.atomicCredit(plan.goldBucketId!, householdId, amountToPay, session);
@@ -636,14 +675,52 @@ export class PlanService {
           idempotencyKey: input.idempotencyKey,
         });
         await createdTx.save({ session: session || undefined });
+      } else {
+        // savings_plan: TRANSFER if linked to savingsBucketId, else EXPENSE (Savings Plan / LIC / RD)
+        await this.atomicDebit(plan.payFromBucketId, householdId, amountToPay, session);
+        if (plan.savingsBucketId) {
+          await this.atomicCredit(plan.savingsBucketId, householdId, amountToPay, session);
+          createdTx = new Transaction({
+            householdId: new Types.ObjectId(householdId),
+            type: 'transfer',
+            amount: amountToPay,
+            fromBucketId: plan.payFromBucketId,
+            toBucketId: plan.savingsBucketId,
+            category: plan.category || 'Savings Plan',
+            purpose: `${plan.name} - Installment ${nextInstallmentNumber}/${plan.totalInstallments}`,
+            date: txDate,
+            createdBy: new Types.ObjectId(viewerId),
+            planId: plan._id,
+            installmentNumber: nextInstallmentNumber,
+            status: 'active',
+            idempotencyKey: input.idempotencyKey,
+          });
+        } else {
+          createdTx = new Transaction({
+            householdId: new Types.ObjectId(householdId),
+            type: 'expense',
+            amount: amountToPay,
+            fromBucketId: plan.payFromBucketId,
+            category: plan.category || 'Savings Plan',
+            purpose: `${plan.name} - Installment ${nextInstallmentNumber}/${plan.totalInstallments}`,
+            date: txDate,
+            createdBy: new Types.ObjectId(viewerId),
+            planId: plan._id,
+            installmentNumber: nextInstallmentNumber,
+            status: 'active',
+            idempotencyKey: input.idempotencyKey,
+          });
+        }
+        await createdTx.save({ session: session || undefined });
       }
 
       // Update plan progress
       plan.paidAmount += amountToPay;
       plan.paidInstallments += 1;
+      plan.lastPaidDate = txDate;
 
       // Auto completion evaluation
-      if (plan.kind === 'emi') {
+      if (plan.kind === 'emi' || plan.kind === 'savings_plan') {
         if (plan.paidAmount >= plan.totalAmount || plan.paidInstallments >= plan.totalInstallments) {
           plan.status = 'completed';
           plan.completedAt = new Date();
@@ -1073,11 +1150,13 @@ export class PlanService {
       }
 
       const nextDueDateStr = calculateNextDueDate(plan.startDate, plan.dueDay, plan.paidInstallments);
+      const isFinalInstallment = plan.totalInstallments - plan.paidInstallments <= 1;
       const amountDue = calculateNextInstallmentAmount(
         plan.kind,
         plan.totalAmount,
         plan.monthlyAmount,
-        plan.paidAmount
+        plan.paidAmount,
+        isFinalInstallment
       );
 
       const dueDateObj = new Date(nextDueDateStr);

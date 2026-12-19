@@ -45,13 +45,13 @@ const BUCKET_TYPES: Array<{
   sub: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { type: 'cash', label: 'Cash', sub: 'Physical cash & wallet', icon: Banknote },
+  { type: 'cash', label: 'Cash / Wallet', sub: 'Physical cash in hand', icon: Banknote },
   { type: 'bank', label: 'Bank Account', sub: 'Savings & checking', icon: Landmark },
-  { type: 'fixed_savings', label: 'Fixed Savings', sub: 'Locked emergency reserve', icon: ShieldCheck },
-  { type: 'kuri', label: 'Kuri', sub: 'Rotating savings', icon: Coins },
-  { type: 'gold_scheme', label: 'Gold Scheme', sub: 'Jewellery gold savings scheme', icon: Sparkles },
-  { type: 'loan_given', label: 'Loan Given', sub: 'Asset / receivable', icon: ArrowUpRight },
-  { type: 'loan_taken', label: 'Loan Taken', sub: 'Debt / payable', icon: ArrowDownLeft },
+  { type: 'fixed_savings', label: 'Locked Savings', sub: 'Emergency savings / FD', icon: ShieldCheck },
+  { type: 'kuri', label: 'Chit Fund (Kuri)', sub: 'Rotating community pool', icon: Coins },
+  { type: 'gold_scheme', label: 'Gold Scheme', sub: 'Jewellery savings scheme', icon: Sparkles },
+  { type: 'loan_given', label: 'Money Lent', sub: 'Money someone owes you', icon: ArrowUpRight },
+  { type: 'loan_taken', label: 'Loan / Credit Card', sub: 'Debt or card balance you owe', icon: ArrowDownLeft },
 ];
 
 const VISIBILITY_OPTIONS: Array<{
@@ -159,12 +159,12 @@ export function BucketFormModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-card shrink-0">
           <div>
             <h2 id="modal-title" className="text-base sm:text-lg font-bold text-foreground">
-              {isEditMode ? 'Edit Bucket' : 'Create Financial Bucket'}
+              {isEditMode ? 'Edit Account' : 'Add New Account'}
             </h2>
             <p className="text-xs text-muted mt-0.5">
               {isEditMode
-                ? 'Update bucket properties and classification'
-                : 'Configure account type and privacy parameters'}
+                ? 'Update account name, type, or description'
+                : 'Choose the account type and who can see it'}
             </p>
           </div>
           <button
@@ -184,7 +184,7 @@ export function BucketFormModal({
             {/* Bucket Name */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
-                Bucket Name *
+                Account Name *
               </label>
               <input
                 type="text"

@@ -7,12 +7,17 @@ export interface IPlan extends Document {
   ownerId: Types.ObjectId;
   kind: PlanKind;
   name: string;
+  providerName?: string;
+  category?: string;
   note?: string;
   totalAmount: number; // Integer paise
   monthlyAmount: number; // Integer paise
   totalInstallments: number;
   paidInstallments: number;
   paidAmount: number; // Integer paise
+  initialPaidInstallments: number;
+  initialPaidAmount: number; // Integer paise
+  lastPaidDate?: Date;
   dueDay: number;
   startDate: Date;
   payFromBucketId: Types.ObjectId;
@@ -21,6 +26,7 @@ export interface IPlan extends Document {
   bonusAmount?: number; // Integer paise
   bonusRecorded: boolean;
   goldBucketId?: Types.ObjectId;
+  savingsBucketId?: Types.ObjectId;
   redeemRecorded: boolean;
   redeemOption?: 'jewellery' | 'cash_refund';
   reminderDaysBefore: number;
@@ -50,7 +56,7 @@ const planSchema = new Schema<IPlan>(
       type: String,
       required: [true, 'Plan kind is required'],
       enum: {
-        values: ['emi', 'kuri', 'gold_scheme'],
+        values: ['emi', 'kuri', 'gold_scheme', 'savings_plan'],
         message: 'Invalid plan kind: {VALUE}',
       },
     },
@@ -59,6 +65,16 @@ const planSchema = new Schema<IPlan>(
       required: [true, 'Plan name is required'],
       trim: true,
       maxlength: [100, 'Plan name cannot exceed 100 characters'],
+    },
+    providerName: {
+      type: String,
+      trim: true,
+      maxlength: [100, 'Provider name cannot exceed 100 characters'],
+    },
+    category: {
+      type: String,
+      trim: true,
+      maxlength: [50, 'Category cannot exceed 50 characters'],
     },
     note: {
       type: String,
@@ -107,6 +123,27 @@ const planSchema = new Schema<IPlan>(
         message: 'Paid amount must be a non-negative integer in paise',
       },
     },
+    initialPaidInstallments: {
+      type: Number,
+      required: true,
+      default: 0,
+      validate: {
+        validator: (v: number) => Number.isInteger(v) && v >= 0,
+        message: 'Initial paid installments must be a non-negative integer',
+      },
+    },
+    initialPaidAmount: {
+      type: Number,
+      required: true,
+      default: 0,
+      validate: {
+        validator: (v: number) => Number.isInteger(v) && v >= 0,
+        message: 'Initial paid amount must be a non-negative integer in paise',
+      },
+    },
+    lastPaidDate: {
+      type: Date,
+    },
     dueDay: {
       type: Number,
       required: [true, 'Due day is required'],
@@ -148,6 +185,11 @@ const planSchema = new Schema<IPlan>(
       default: false,
     },
     goldBucketId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Bucket',
+      index: true,
+    },
+    savingsBucketId: {
       type: Schema.Types.ObjectId,
       ref: 'Bucket',
       index: true,

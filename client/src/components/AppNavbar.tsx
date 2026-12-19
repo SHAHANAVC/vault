@@ -3,21 +3,21 @@
 /**
  * Client Component: AppNavbar
  *
- * Unified responsive site navigation header + mobile quick-action bottom dock:
- * - Wide screens (lg+): Brand + inline navigation links (with non-color active indicator
- *   and `aria-current="page"`), contextual quick actions, ThemeToggle, and Sign Out.
- * - Mobile / tablet (< lg): Overflow-safe top bar (`320px` compatible) + accessible
- *   slide-down navigation drawer with Esc & backdrop dismiss, plus a fixed 5-slot
- *   mobile bottom navigation bar respecting `env(safe-area-inset-bottom)`.
+ * Clean, calm, uncluttered navigation & global quick-entry dock:
+ * - Wide screens (lg+): Brand + 4 clear everyday links (`Home`, `Accounts`, `EMIs & Plans`, `History`)
+ *   + optional page action + single Profile/More Popover Dropdown (`Analytics`, `Guide`, `Theme`, `Partner`, `Sign Out`).
+ * - Global Fixed Bottom Quick-Action Dock (Laptop floating capsule + Mobile 5-slot dock):
+ *   Instant 1-click `+ Income`, `- Expense`, and `⇄ Transfer` from ANY page!
+ * - Narrow screens (< lg): Overflow-safe top bar + accessible slide-down navigation drawer.
  */
 
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuthMe } from '../lib/bucketHooks';
+import { useAuthMe, useBuckets } from '../lib/bucketHooks';
 import { ThemeToggle } from './ThemeToggle';
+import { TransactionModal } from './TransactionModal';
 import {
-  Wallet,
   BarChart3,
   Layers,
   Receipt,
@@ -33,6 +33,7 @@ import {
   Home,
   Split,
   BookOpen,
+  ChevronDown,
 } from 'lucide-react';
 
 export interface AppNavbarProps {
@@ -54,14 +55,19 @@ export interface AppNavbarProps {
   hideBottomBar?: boolean;
 }
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Overview', icon: Home, description: 'Daily cash flow & balances' },
-  { href: '/dashboard', label: 'Analytics', icon: BarChart3, description: 'Charts, trends & net worth' },
-  { href: '/buckets', label: 'Accounts', icon: Layers, description: 'Cash, bank, kuri & loans' },
-  { href: '/transactions', label: 'Transactions', icon: Receipt, description: 'Full searchable ledger' },
-  { href: '/plans', label: 'Plans', icon: Calendar, description: 'EMIs, kuri & gold schemes' },
-  { href: '/guide', label: 'Guide', icon: BookOpen, description: 'How to use Vault step-by-step' },
+const PRIMARY_NAV_ITEMS = [
+  { href: '/', label: 'Home', icon: Home, description: 'Daily balance & recent entries' },
+  { href: '/buckets', label: 'Accounts', icon: Layers, description: 'Bank, cash, savings & loans' },
+  { href: '/plans', label: 'EMIs & Plans', icon: Calendar, description: 'EMIs, chit funds & savings plans' },
+  { href: '/transactions', label: 'History', icon: Receipt, description: 'Search all income & expenses' },
 ] as const;
+
+const MORE_NAV_ITEMS = [
+  { href: '/dashboard', label: 'Reports & Charts', icon: BarChart3, description: 'Monthly trends & net worth' },
+  { href: '/guide', label: 'User Guide', icon: BookOpen, description: 'Step-by-step app help' },
+] as const;
+
+type FallbackModalMode = 'income' | 'expense' | 'transfer';
 
 export function AppNavbar({
   onOpenIncome,
@@ -78,6 +84,41 @@ export function AppNavbar({
   const user = authData?.user;
   const partner = authData?.partner;
 
+  // Built-in quick transaction modal when parent page doesn't manage its own handlers
+  const needsFallbackBuckets = !onOpenIncome || !onOpenExpense || !onOpenTransfer;
+  const { data: bucketsData } = useBuckets(false, { enabled: needsFallbackBuckets });
+  const fallbackBuckets = bucketsData?.buckets || [];
+  const [fallbackModalOpen, setFallbackModalOpen] = useState(false);
+  const [fallbackMode, setFallbackMode] = useState<FallbackModalMode>('expense');
+
+  const triggerIncome = () => {
+    if (onOpenIncome) {
+      onOpenIncome();
+    } else {
+      setFallbackMode('income');
+      setFallbackModalOpen(true);
+    }
+  };
+
+  const triggerExpense = () => {
+    if (onOpenExpense) {
+      onOpenExpense();
+    } else {
+      setFallbackMode('expense');
+      setFallbackModalOpen(true);
+    }
+  };
+
+  const triggerTransfer = () => {
+    if (onOpenTransfer) {
+      onOpenTransfer();
+    } else {
+      setFallbackMode('transfer');
+      setFallbackModalOpen(true);
+    }
+  };
+
+  // Mobile drawer state (path-scoped so navigation closes drawer cleanly)
   const [menuState, setMenuState] = useState<{ open: boolean; forPath: string }>({
     open: false,
     forPath: pathname,
@@ -91,8 +132,23 @@ export function AppNavbar({
     });
   };
   const menuId = useId();
+  const accountPopoverId = useId();
+  const accountPopoverRef = useRef<HTMLDivElement>(null);
+  const [accountExpanded, setAccountExpanded] = useState(false);
 
-  // Close menu on Escape key
+  // Sync aria-expanded with native HTML Popover toggle events
+  useEffect(() => {
+    const el = accountPopoverRef.current;
+    if (!el) return;
+    const handleToggle = (e: Event) => {
+      const toggleEvent = e as ToggleEvent;
+      setAccountExpanded(toggleEvent.newState === 'open');
+    };
+    el.addEventListener('toggle', handleToggle);
+    return () => el.removeEventListener('toggle', handleToggle);
+  }, []);
+
+  // Close mobile drawer on Escape
   useEffect(() => {
     if (!menuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -104,6 +160,14 @@ export function AppNavbar({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [menuOpen]);
 
+  const closeAccountPopover = () => {
+    try {
+      accountPopoverRef.current?.hidePopover?.();
+    } catch {
+      // Ignore if already closed or unsupported
+    }
+  };
+
   const isRouteActive = (href: string) => {
     if (href === '/') return pathname === '/';
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -111,6 +175,7 @@ export function AppNavbar({
 
   const handleLogout = async () => {
     setMenuOpen(false);
+    closeAccountPopover();
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
       router.push('/login');
@@ -120,14 +185,14 @@ export function AppNavbar({
     }
   };
 
-  const hasQuickTxActions = Boolean(onOpenIncome && onOpenExpense && onOpenTransfer);
+  const firstName = user?.name?.split(' ')[0] || 'Menu';
 
   return (
     <>
       <header className="border-b border-border bg-card/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
-          {/* Left: Brand & Partner Indicator */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          {/* Left: Clean Brand & Partner Chip */}
+          <div className="flex items-center gap-2.5 min-w-0 shrink">
             <Link
               href="/"
               className="flex items-center gap-2 shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -135,39 +200,34 @@ export function AppNavbar({
               <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-primary/10 border border-primary/25 text-primary font-bold flex items-center justify-center text-sm sm:text-base shadow-xs">
                 V
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm sm:text-base font-bold tracking-tight text-foreground">
-                  Vault
-                </span>
-                <span className="hidden 2xl:inline-flex text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold">
-                  Family
-                </span>
-              </div>
+              <span className="text-sm sm:text-base font-bold tracking-tight text-foreground">
+                Vault
+              </span>
             </Link>
 
             {partner ? (
               <div
-                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 min-w-0 max-w-[110px] sm:max-w-[165px]"
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 min-w-0 max-w-[165px]"
                 title={`Linked partner: ${partner.name}`}
               >
-                <UserCheck className="w-3 h-3 shrink-0" />
+                <UserCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{partner.name}</span>
               </div>
             ) : onOpenInvite ? (
               <button
                 type="button"
                 onClick={onOpenInvite}
-                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-[11px] font-semibold text-amber-700 dark:text-amber-400 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-[11px] font-semibold text-amber-700 dark:text-amber-400 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <Users className="w-3 h-3 shrink-0" />
+                <Users className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>+ Partner</span>
               </button>
             ) : null}
           </div>
 
-          {/* Center: Inline Primary Navigation on Laptop (lg+) */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
+          {/* Center: 4 Calm Core Links (Desktop / Laptop lg+) */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1.5">
+            {PRIMARY_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isRouteActive(item.href);
               return (
@@ -175,7 +235,7 @@ export function AppNavbar({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative flex items-center gap-1.5 px-2 xl:px-3 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+                  className={`relative flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     active
                       ? 'bg-primary/10 text-primary font-bold'
                       : 'text-muted hover:text-foreground hover:bg-muted/10'
@@ -194,61 +254,13 @@ export function AppNavbar({
             })}
           </nav>
 
-          {/* Right: Quick Actions + Theme + Mobile Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Desktop / Tablet Quick Income/Expense/Transfer Buttons */}
-            {hasQuickTxActions && (
-              <div className="hidden sm:flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={onOpenIncome}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
-                  title="Add Income received"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />
-                  <span>Income</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onOpenExpense}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
-                  title="Record an Expense"
-                >
-                  <Minus className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />
-                  <span>Expense</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onOpenTransfer}
-                  className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
-                  title="Transfer between accounts"
-                  aria-label="Transfer between accounts"
-                >
-                  <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="lg:hidden xl:inline">Transfer</span>
-                </button>
-              </div>
-            )}
-
-            {/* Page-specific Secondary & Primary Action Buttons */}
-            {secondaryAction && (
-              <button
-                type="button"
-                onClick={secondaryAction.onClick}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-primary/25 bg-primary/5 text-primary text-xs font-semibold hover:bg-primary/10 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Split className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{secondaryAction.label}</span>
-              </button>
-            )}
-
+          {/* Right: Optional Contextual CTA + Profile & More Dropdown + Mobile Trigger */}
+          <div className="flex items-center gap-2 shrink-0">
             {primaryAction && (
               <button
                 type="button"
                 onClick={primaryAction.onClick}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap min-h-[34px]"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap min-h-[34px]"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                 <span className="hidden sm:inline">{primaryAction.label}</span>
@@ -258,18 +270,119 @@ export function AppNavbar({
               </button>
             )}
 
-            <ThemeToggle />
+            {/* Desktop Account / More Popover Dropdown */}
+            <div className="hidden lg:block relative">
+              <button
+                type="button"
+                popoverTarget={accountPopoverId}
+                aria-expanded={accountExpanded}
+                aria-controls={accountPopoverId}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border bg-background/80 hover:bg-muted/10 text-foreground text-xs font-semibold transition-colors cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <span className="w-5 h-5 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center text-[11px] shrink-0">
+                  {firstName.charAt(0).toUpperCase()}
+                </span>
+                <span className="max-w-[96px] truncate">{firstName}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-muted transition-transform duration-150 ${
+                    accountExpanded ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
 
-            {/* Desktop Sign Out */}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="hidden lg:inline-flex p-2 rounded-xl text-muted hover:text-foreground hover:bg-muted/15 transition-colors cursor-pointer"
-              title="Sign Out"
-              aria-label="Sign Out"
-            >
-              <LogOut className="w-4 h-4" aria-hidden="true" />
-            </button>
+              <div
+                ref={accountPopoverRef}
+                id={accountPopoverId}
+                popover="auto"
+                className="vault-dropdown-panel w-72 p-3 space-y-2.5 z-50"
+              >
+                {/* User Identity & Partner */}
+                {user && (
+                  <div className="p-2.5 rounded-xl bg-background/80 border border-border/70 space-y-1.5">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-foreground truncate">{user.name}</p>
+                      <p className="text-[11px] text-muted truncate">{user.email}</p>
+                    </div>
+                    {partner ? (
+                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
+                        <UserCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>Household with {partner.name}</span>
+                      </div>
+                    ) : onOpenInvite ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeAccountPopover();
+                          onOpenInvite();
+                        }}
+                        className="w-full py-1.5 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Invite Partner</span>
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+
+                {/* Secondary Navigation Links */}
+                <nav aria-label="More pages" className="space-y-1">
+                  {MORE_NAV_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const active = isRouteActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={closeAccountPopover}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
+                          active
+                            ? 'bg-primary/10 text-primary font-bold'
+                            : 'text-foreground hover:bg-muted/10 font-medium'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                        <div className="min-w-0 flex-1">
+                          <span className="block leading-tight">{item.label}</span>
+                          <span className="block text-[10px] text-muted font-normal truncate mt-0.5">
+                            {item.description}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+
+                  {secondaryAction && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeAccountPopover();
+                        secondaryAction.onClick();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-primary bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer text-left"
+                    >
+                      <Split className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{secondaryAction.label}</span>
+                    </button>
+                  )}
+                </nav>
+
+                {/* Theme & Sign Out */}
+                <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                  <ThemeToggle />
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            </div>
 
             {/* Mobile & Tablet Menu Button (< lg) */}
             <button
@@ -301,7 +414,7 @@ export function AppNavbar({
               id={menuId}
               role="dialog"
               aria-label="Site navigation"
-              className="lg:hidden fixed inset-x-3 sm:left-auto sm:right-6 sm:w-80 top-16 sm:top-[4.5rem] z-50 rounded-2xl bg-card border border-border shadow-2xl p-3 space-y-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain animate-in fade-in slide-in-from-top-2 duration-150"
+              className="lg:hidden fixed inset-x-3 sm:left-auto sm:right-6 sm:w-80 top-16 sm:top-[4.5rem] z-50 rounded-2xl bg-card border border-border shadow-2xl p-3 space-y-2.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain animate-in fade-in slide-in-from-top-2 duration-150"
             >
               {/* Signed-in User & Partner Card */}
               {user && (
@@ -323,7 +436,7 @@ export function AppNavbar({
                       }}
                       className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25 shrink-0 cursor-pointer"
                     >
-                      + Connect Partner
+                      + Partner
                     </button>
                   ) : null}
                 </div>
@@ -331,7 +444,7 @@ export function AppNavbar({
 
               {/* Navigation Links */}
               <nav aria-label="Mobile Navigation Menu" className="space-y-1">
-                {NAV_ITEMS.map((item) => {
+                {[...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS].map((item) => {
                   const Icon = item.icon;
                   const active = isRouteActive(item.href);
                   return (
@@ -361,8 +474,8 @@ export function AppNavbar({
                 })}
               </nav>
 
-              {/* Optional Secondary Action + Sign Out */}
-              <div className="pt-2 border-t border-border/70 space-y-1">
+              {/* Secondary Action + Theme + Sign Out */}
+              <div className="pt-2 border-t border-border/70 space-y-2">
                 {secondaryAction && (
                   <button
                     type="button"
@@ -377,157 +490,139 @@ export function AppNavbar({
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer min-h-[44px]"
-                >
-                  <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Sign Out</span>
-                </button>
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <ThemeToggle />
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer min-h-[40px]"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
               </div>
             </div>
           </>
         )}
       </header>
 
-      {/* Mobile Bottom Navigation Dock (sm:hidden) */}
+      {/* ========================================================
+          FIXED BOTTOM QUICK-ENTRY DOCK (BOTH LAPTOP & MOBILE!)
+         ======================================================== */}
       {!hideBottomBar && (
-        <nav
-          aria-label="Mobile Quick Navigation"
-          className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] grid grid-cols-5 items-center gap-0.5 shadow-2xl"
-        >
-          {hasQuickTxActions ? (
-            <>
-              <Link
-                href="/"
-                aria-current={pathname === '/' ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
-                  pathname === '/' ? 'text-primary' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">Home</span>
-              </Link>
-
+        <>
+          {/* Tablet / Laptop / Desktop Fixed Floating Pill Dock (sm+) */}
+          <div
+            aria-label="Quick transaction actions"
+            className="hidden sm:flex fixed bottom-4 inset-x-0 z-40 justify-center pointer-events-none px-4"
+          >
+            <div className="pointer-events-auto inline-flex items-center gap-1.5 p-1.5 rounded-full bg-card/90 backdrop-blur-xl border border-border shadow-xl">
               <button
                 type="button"
-                onClick={onOpenIncome}
-                className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 py-0.5 active:scale-95 transition-transform cursor-pointer min-h-[44px] min-w-0"
+                onClick={triggerIncome}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                title="Add Income received"
               >
-                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-                  <Plus className="w-4 h-4 stroke-[3]" aria-hidden="true" />
-                </div>
-                <span className="truncate max-w-full">Income</span>
+                <Plus className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />
+                <span>Income</span>
               </button>
 
               <button
                 type="button"
-                onClick={onOpenExpense}
-                className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400 py-0.5 active:scale-95 transition-transform cursor-pointer min-h-[44px] min-w-0"
+                onClick={triggerExpense}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                title="Record an Expense"
               >
-                <div className="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-sm">
-                  <Minus className="w-4 h-4 stroke-[3]" aria-hidden="true" />
-                </div>
-                <span className="truncate max-w-full">Expense</span>
+                <Minus className="w-3.5 h-3.5 stroke-[3]" aria-hidden="true" />
+                <span>Expense</span>
               </button>
 
               <button
                 type="button"
-                onClick={onOpenTransfer}
-                className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400 py-0.5 active:scale-95 transition-transform cursor-pointer min-h-[44px] min-w-0"
+                onClick={triggerTransfer}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                title="Transfer between accounts or record lending"
               >
-                <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm">
-                  <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                </div>
-                <span className="truncate max-w-full">Transfer</span>
+                <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Transfer</span>
               </button>
+            </div>
+          </div>
 
-              <Link
-                href="/buckets"
-                aria-current={isRouteActive('/buckets') ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
-                  isRouteActive('/buckets') ? 'text-primary' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                <Wallet className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">Accounts</span>
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/"
-                aria-current={pathname === '/' ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
-                  pathname === '/' ? 'text-primary' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">Overview</span>
-              </Link>
+          {/* Mobile 5-Slot Fixed Bottom Dock (sm:hidden) */}
+          <nav
+            aria-label="Mobile Quick Navigation"
+            className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] grid grid-cols-5 items-center gap-0.5 shadow-2xl"
+          >
+            <Link
+              href="/"
+              aria-current={pathname === '/' ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
+                pathname === '/' ? 'text-primary' : 'text-muted hover:text-foreground'
+              }`}
+            >
+              <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-full">Home</span>
+            </Link>
 
-              <Link
-                href="/buckets"
-                aria-current={isRouteActive('/buckets') ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
-                  isRouteActive('/buckets') ? 'text-primary' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">Accounts</span>
-              </Link>
+            <button
+              type="button"
+              onClick={triggerIncome}
+              className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 py-0.5 active:scale-95 transition-transform cursor-pointer min-h-[44px] min-w-0"
+            >
+              <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                <Plus className="w-4 h-4 stroke-[3]" aria-hidden="true" />
+              </div>
+              <span className="truncate max-w-full">Income</span>
+            </button>
 
-              {primaryAction ? (
-                <button
-                  type="button"
-                  onClick={primaryAction.onClick}
-                  className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-primary py-0.5 active:scale-95 transition-transform cursor-pointer min-h-[44px] min-w-0"
-                >
-                  <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md">
-                    <Plus className="w-4 h-4 stroke-[2.75]" aria-hidden="true" />
-                  </div>
-                  <span className="truncate max-w-full">
-                    {primaryAction.mobileLabel || 'Add'}
-                  </span>
-                </button>
-              ) : (
-                <Link
-                  href="/dashboard"
-                  aria-current={isRouteActive('/dashboard') ? 'page' : undefined}
-                  className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
-                    isRouteActive('/dashboard') ? 'text-primary' : 'text-muted hover:text-foreground'
-                  }`}
-                >
-                  <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate max-w-full">Analytics</span>
-                </Link>
-              )}
+            <button
+              type="button"
+              onClick={triggerExpense}
+              className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400 py-0.5 active:scale-95 transition-transform cursor-pointer min-h-[44px] min-w-0"
+            >
+              <div className="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-sm">
+                <Minus className="w-4 h-4 stroke-[3]" aria-hidden="true" />
+              </div>
+              <span className="truncate max-w-full">Expense</span>
+            </button>
 
-              <Link
-                href="/transactions"
-                aria-current={isRouteActive('/transactions') ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
-                  isRouteActive('/transactions') ? 'text-primary' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">Ledger</span>
-              </Link>
+            <button
+              type="button"
+              onClick={triggerTransfer}
+              className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400 py-0.5 active:scale-95 transition-transform cursor-pointer min-h-[44px] min-w-0"
+            >
+              <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              </div>
+              <span className="truncate max-w-full">Transfer</span>
+            </button>
 
-              <Link
-                href="/plans"
-                aria-current={isRouteActive('/plans') ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
-                  isRouteActive('/plans') ? 'text-primary' : 'text-muted hover:text-foreground'
-                }`}
-              >
-                <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">Plans</span>
-              </Link>
-            </>
-          )}
-        </nav>
+            <Link
+              href="/plans"
+              aria-current={isRouteActive('/plans') ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold py-1 rounded-xl min-h-[44px] min-w-0 ${
+                isRouteActive('/plans') ? 'text-primary' : 'text-muted hover:text-foreground'
+              }`}
+            >
+              <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-full">EMIs</span>
+            </Link>
+          </nav>
+        </>
+      )}
+
+      {/* Self-contained Transaction Modal when triggered from other pages */}
+      {needsFallbackBuckets && fallbackModalOpen && (
+        <TransactionModal
+          isOpen={fallbackModalOpen}
+          onClose={() => setFallbackModalOpen(false)}
+          buckets={fallbackBuckets}
+          initialMode={fallbackMode}
+          partnerName={partner?.name}
+        />
       )}
     </>
   );

@@ -72,8 +72,8 @@ const TYPE_CONFIG: Record<
     topGradient: 'from-cyan-500/60 via-blue-400/40 to-transparent',
   },
   kuri: {
-    label: 'Kuri',
-    sublabel: 'Rotating Savings Ledger',
+    label: 'Chit Fund (Kuri)',
+    sublabel: 'Rotating community pool',
     icon: Coins,
     accentColor: 'text-amber-500 dark:text-amber-400',
     accentBg: 'bg-amber-500/10 border-amber-500/20',
@@ -81,31 +81,31 @@ const TYPE_CONFIG: Record<
   },
   gold_scheme: {
     label: 'Gold Scheme',
-    sublabel: 'Jewellery Gold Scheme',
+    sublabel: 'Jewellery savings plan',
     icon: Sparkles,
     accentColor: 'text-yellow-500 dark:text-yellow-400',
     accentBg: 'bg-yellow-500/10 border-yellow-500/20',
     topGradient: 'from-yellow-500/60 via-amber-400/40 to-transparent',
   },
   fixed_savings: {
-    label: 'Fixed Savings',
-    sublabel: 'Locked Emergency Reserve',
+    label: 'Locked Savings',
+    sublabel: 'Emergency / fixed reserve',
     icon: ShieldCheck,
     accentColor: 'text-violet-500 dark:text-violet-400',
     accentBg: 'bg-violet-500/10 border-violet-500/20',
     topGradient: 'from-violet-500/60 via-purple-400/40 to-transparent',
   },
   loan_given: {
-    label: 'Loan Given',
-    sublabel: 'Receivable Asset',
+    label: 'Money Lent',
+    sublabel: 'Money owed to you',
     icon: ArrowUpRight,
     accentColor: 'text-indigo-500 dark:text-indigo-400',
     accentBg: 'bg-indigo-500/10 border-indigo-500/20',
     topGradient: 'from-indigo-500/60 via-purple-400/40 to-transparent',
   },
   loan_taken: {
-    label: 'Loan Taken',
-    sublabel: 'Payable Liability',
+    label: 'Loan / Credit Card',
+    sublabel: 'Amount you owe',
     icon: ArrowDownLeft,
     accentColor: 'text-rose-500 dark:text-rose-400',
     accentBg: 'bg-rose-500/10 border-rose-500/20',
@@ -188,16 +188,12 @@ export function BucketCard({
 
   return (
     <div
-      className={`group relative rounded-2xl p-4 sm:p-4.5 border transition-all duration-300 flex flex-col justify-between min-w-0 bg-card/90 backdrop-blur-md ${
+      className={`group relative rounded-2xl p-4 sm:p-5 border transition-colors flex flex-col justify-between min-w-0 bg-card ${
         bucket.isArchived
           ? 'border-border/50 opacity-60'
-          : 'border-border/80 hover:border-primary/50 shadow-sm hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5'
+          : 'border-border hover:border-primary/40 shadow-2xs'
       }`}
     >
-      {/* Top Ambient Glow Edge */}
-      <div
-        className={`absolute top-0 left-2 right-2 h-1 rounded-t-full bg-gradient-to-r ${typeInfo.topGradient}`}
-      />
 
       <div>
         {/* Top Badges & Card Menu */}
@@ -214,12 +210,11 @@ export function BucketCard({
               {bucket.isOwner ? 'Mine' : partnerLabel}
             </span>
 
-            {/* Visibility Badge with Glowing Dot */}
+            {/* Visibility Badge */}
             <span
               className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-help ${visInfo.badgeClass}`}
               title={visInfo.tooltip}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${visInfo.dotClass} animate-pulse`} />
               <VisIcon className="w-3 h-3" />
               <span>{visInfo.label}</span>
             </span>
@@ -249,7 +244,7 @@ export function BucketCard({
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-foreground hover:bg-muted/15 transition-colors text-left cursor-pointer font-medium"
                   >
                     <Edit2 className="w-3.5 h-3.5 text-primary" />
-                    <span>Edit Bucket</span>
+                    <span>Edit Account</span>
                   </button>
 
                   <button
@@ -289,7 +284,7 @@ export function BucketCard({
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-negative hover:bg-negative/10 transition-colors text-left cursor-pointer font-medium"
                   >
                     <Archive className="w-3.5 h-3.5" />
-                    <span>Archive Bucket</span>
+                    <span>Archive Account</span>
                   </button>
                 </div>
               )}
@@ -330,10 +325,10 @@ export function BucketCard({
       <div className="mt-4 pt-3 border-t border-border/70 space-y-2.5">
         <div>
           <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted font-bold">
-            <span>{isLiability ? 'Liability Balance' : 'Current Balance'}</span>
+            <span>{isLiability ? 'Amount You Owe' : 'Balance'}</span>
             {isLiability && (
-              <span className="text-rose-500 dark:text-rose-400 font-semibold lowercase">
-                payable
+              <span className="text-rose-500 dark:text-rose-400 font-semibold">
+                Debt
               </span>
             )}
           </div>
@@ -358,7 +353,7 @@ export function BucketCard({
                 className="flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl bg-card border border-border/80 hover:border-primary/50 text-foreground text-xs font-semibold hover:bg-muted/10 transition-all cursor-pointer shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5 text-primary" />
-                <span>Record Tx</span>
+                <span>Add Entry</span>
               </button>
             )}
 

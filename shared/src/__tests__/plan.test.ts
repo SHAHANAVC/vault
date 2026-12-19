@@ -4,6 +4,7 @@ import {
   calculateNextDueDate,
   calculateReminderDate,
   calculatePlanDerivedState,
+  resolvePlanCreationSchedule,
   getDaysInMonth,
   createPlanSchema,
 } from '../plan';
@@ -321,6 +322,88 @@ describe('Phase 7: Plan Schemas & Pure Calculation Invariants', () => {
         redeemRecorded: true, // Redeemed!
       });
       expect(completed.isCompleted).toBe(true);
+    });
+  });
+
+  describe('Ongoing EMIs, Savings Plans, and End Date Calculations', () => {
+    it('resolves pre-Vault ongoing EMI schedule cleanly (e.g. HDB Personal Loan)', () => {
+      const resolved = resolvePlanCreationSchedule({
+        kind: 'emi',
+        totalAmount: 1924200, // ₹19,242.00
+        monthlyAmount: 160300, // ₹1,603.00
+        totalInstallments: 12,
+        initialPaidInstallments: 3,
+        initialPaidAmount: 480000, // ₹4,800.00 already paid
+      });
+
+      expect(resolved.totalAmount).toBe(1924200);
+      expect(resolved.paidInstallments).toBe(3);
+      expect(resolved.paidAmount).toBe(480000);
+      expect(resolved.remainingAmount).toBe(1444200);
+      expect(resolved.remainingInstallments).toBe(9);
+      expect(resolved.totalInstallments).toBe(12);
+    });
+
+    it('derives estimatedEndDate accurately for ongoing EMI', () => {
+      const state = calculatePlanDerivedState({
+        kind: 'emi',
+        totalAmount: 1924200,
+        monthlyAmount: 160300,
+        totalInstallments: 12,
+        paidAmount: 480000,
+        paidInstallments: 3,
+        dueDay: 4,
+        startDate: '2026-09-04T00:00:00.000Z',
+        status: 'active',
+      });
+
+      expect(state.remainingInstallments).toBe(9);
+      expect(state.nextDueDate).toContain('2026-12-04');
+      expect(state.estimatedEndDate).toContain('2027-08-04');
+    });
+
+    it('settles exact remaining amount on the final EMI installment even with bank rounding difference', () => {
+      const lastDue = calculateNextInstallmentAmount('emi', 1924200, 160300, 1762400, true);
+      expect(lastDue).toBe(161800);
+    });
+
+    it('validates savings_plan schema (LIC / RD / Daily Deposit) and rejects over-paid amounts', () => {
+      const validSavings = createPlanSchema.safeParse({
+        kind: 'savings_plan',
+        name: 'LIC Policy',
+        providerName: 'LIC',
+        category: 'Insurance',
+        totalAmount: 30000000, // ₹3,00,000
+        monthlyAmount: 250000, // ₹2,500
+        initialPaidInstallments: 22,
+        initialPaidAmount: 5610000, // ₹56,100
+        startDate: '2025-01-10T00:00:00.000Z',
+        dueDay: 10,
+        payFromBucketId: '507f1f77bcf86cd799439011',
+      });
+      expect(validSavings.success).toBe(true);
+
+      const overpaidEmi = createPlanSchema.safeParse({
+        kind: 'emi',
+        name: 'Invalid Overpaid EMI',
+        totalAmount: 1000000,
+        monthlyAmount: 200000,
+        initialPaidAmount: 1200000,
+        startDate: '2026-01-10T00:00:00.000Z',
+        dueDay: 10,
+        payFromBucketId: '507f1f77bcf86cd799439011',
+      });
+      expect(overpaidEmi.success).toBe(false);
+
+      const missingTargetSavings = createPlanSchema.safeParse({
+        kind: 'savings_plan',
+        name: 'Missing Target',
+        monthlyAmount: 100000,
+        startDate: '2026-01-10T00:00:00.000Z',
+        dueDay: 10,
+        payFromBucketId: '507f1f77bcf86cd799439011',
+      });
+      expect(missingTargetSavings.success).toBe(false);
     });
   });
 });

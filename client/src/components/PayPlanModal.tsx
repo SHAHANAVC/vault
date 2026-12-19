@@ -56,8 +56,9 @@ export function PayPlanModal({
   const projectedBalance = currentBalance - amountToPay;
 
   const isFinalInstallment =
-    plan.kind === 'emi'
-      ? plan.paidAmount + amountToPay >= plan.totalAmount
+    plan.kind === 'emi' || plan.kind === 'savings_plan'
+      ? plan.paidAmount + amountToPay >= plan.totalAmount ||
+        plan.paidInstallments + 1 >= plan.totalInstallments
       : plan.paidInstallments + 1 >= plan.totalInstallments;
 
   const handleConfirmPay = () => {

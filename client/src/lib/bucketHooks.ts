@@ -31,9 +31,10 @@ export function useAuthMe() {
 /**
  * Fetch visible buckets
  */
-export function useBuckets(includeArchived = false) {
+export function useBuckets(includeArchived = false, options?: { enabled?: boolean }) {
   return useQuery<{ buckets: PublicBucket[] }>({
     queryKey: ['buckets', { includeArchived }],
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
       const res = await fetch(`/api/buckets?includeArchived=${includeArchived}`, {
         credentials: 'include',

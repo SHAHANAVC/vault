@@ -103,6 +103,7 @@ export default function PlanDetailPage() {
   const isCancelled = plan.status === 'cancelled';
   const isKuri = plan.kind === 'kuri';
   const isGoldScheme = plan.kind === 'gold_scheme';
+  const isSavingsPlan = plan.kind === 'savings_plan';
 
   const percentage =
     plan.totalAmount > 0
@@ -187,11 +188,17 @@ export default function PlanDetailPage() {
                 <h1 className="text-lg sm:text-xl font-bold text-foreground break-words">{plan.name}</h1>
                 <div className="flex items-center gap-2 flex-wrap mt-1">
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase font-sans">
-                    {isGoldScheme ? 'Gold Scheme' : isKuri ? 'Kuri' : 'EMI Plan'}
+                    {isGoldScheme
+                      ? 'Gold Scheme'
+                      : isKuri
+                      ? 'Chit / Kuri'
+                      : isSavingsPlan
+                      ? plan.category || 'Savings Plan'
+                      : plan.category || 'EMI Plan'}
                   </span>
-                  {plan.jewellerName && (
+                  {(plan.providerName || plan.jewellerName) && (
                     <span className="text-xs font-medium text-muted bg-muted/10 px-2 py-0.5 rounded-md border border-border/40">
-                      {plan.jewellerName}
+                      {plan.providerName || plan.jewellerName}
                     </span>
                   )}
                   <span className="text-xs text-muted flex items-center gap-1">
@@ -349,9 +356,15 @@ export default function PlanDetailPage() {
             )}
 
             <div>
-              <span className="text-muted block">Payment Schedule</span>
+              <span className="text-muted block">Timeline &amp; Schedule</span>
               <span className="font-semibold text-foreground mt-0.5 block">
-                Day {plan.dueDay} of each month (Reminder: {plan.reminderDaysBefore}d before)
+                Day {plan.dueDay} monthly • {plan.remainingInstallments} months left • Ends{' '}
+                {plan.estimatedEndDate
+                  ? new Date(plan.estimatedEndDate).toLocaleDateString('en-IN', {
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : '—'}
               </span>
             </div>
           </div>

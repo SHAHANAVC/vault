@@ -800,9 +800,20 @@ export class TransactionService {
         const plan = await Plan.findById(tx.planId).session(session || null);
         if (plan) {
           if (tx.installmentNumber !== undefined && tx.installmentNumber !== null) {
-            // Installment payment rollback
-            plan.paidAmount = Math.max(0, plan.paidAmount - tx.amount);
-            plan.paidInstallments = Math.max(0, plan.paidInstallments - 1);
+            // Installment payment rollback (preserving pre-Vault initial progress)
+            const floorAmount = plan.initialPaidAmount || 0;
+            const floorCount = plan.initialPaidInstallments || 0;
+            plan.paidAmount = Math.max(floorAmount, plan.paidAmount - tx.amount);
+            plan.paidInstallments = Math.max(floorCount, plan.paidInstallments - 1);
+            const previousActiveTx = await Transaction.findOne({
+              planId: plan._id,
+              status: 'active',
+              _id: { $ne: tx._id },
+              installmentNumber: { $exists: true },
+            })
+              .sort({ date: -1, _id: -1 })
+              .session(session || null);
+            plan.lastPaidDate = previousActiveTx?.date;
             if (plan.status === 'completed') {
               plan.status = 'active';
               plan.completedAt = undefined;

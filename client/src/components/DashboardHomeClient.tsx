@@ -20,6 +20,7 @@ import {
   useBuckets,
   useAuthMe,
 } from '../lib/bucketHooks';
+import { usePlans } from '../lib/planHooks';
 import {
   useMonthSummary,
   useCategoryBreakdown,
@@ -47,10 +48,11 @@ import {
   Search,
   RefreshCw,
   X,
-  UserCheck,
   Pencil,
   BarChart3,
   Receipt,
+  SlidersHorizontal,
+  CreditCard,
 } from 'lucide-react';
 
 interface ActiveInvite {
@@ -133,15 +135,15 @@ function getBucketTypeBadge(type: string) {
     case 'bank':
       return { label: 'Bank Account', bg: 'bg-blue-500/10 text-blue-700 dark:text-blue-400' };
     case 'fixed_savings':
-      return { label: 'Fixed Savings', bg: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400' };
+      return { label: 'Locked Savings', bg: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400' };
     case 'kuri':
-      return { label: 'Kuri / Chit', bg: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' };
+      return { label: 'Chit / Kuri', bg: 'bg-amber-500/10 text-amber-700 dark:text-amber-400' };
     case 'gold_scheme':
       return { label: 'Gold Scheme', bg: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400' };
     case 'loan_given':
-      return { label: 'Loan Lent', bg: 'bg-teal-500/10 text-teal-700 dark:text-teal-400' };
+      return { label: 'Money to Receive', bg: 'bg-teal-500/10 text-teal-700 dark:text-teal-400' };
     case 'loan_taken':
-      return { label: 'Loan Borrowed', bg: 'bg-rose-500/10 text-rose-700 dark:text-rose-400' };
+      return { label: 'Loan / Credit Card', bg: 'bg-rose-500/10 text-rose-700 dark:text-rose-400' };
     default:
       return { label: type, bg: 'bg-muted/10 text-muted' };
   }
@@ -187,12 +189,15 @@ export function DashboardHomeClient() {
   const { data: categoryData, isLoading: categoriesLoading } = useCategoryBreakdown(selectedMonth);
   const { data: bucketData } = useBuckets();
   const buckets = bucketData?.buckets || [];
+  const { data: activePlansData } = usePlans('active');
+  const activePlans = useMemo(() => activePlansData?.plans || [], [activePlansData]);
 
-  // Transaction Filter state
+  // Transaction Filter state (compact & calm by default)
   const [filterOwner, setFilterOwner] = useState<'me' | 'partner' | 'all'>('me');
   const [filterType, setFilterType] = useState<'all' | 'income' | 'expense' | 'transfer'>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
 
   // Transactions query
   const {
@@ -376,6 +381,27 @@ export function DashboardHomeClient() {
       .reduce((sum, b) => sum + b.balance, 0);
   }, [partnerBuckets]);
 
+  // Unified EMI & Debt summary for calm Home glance
+  const emiAndDebtSummary = useMemo(() => {
+    const activeEmis = activePlans.filter((p) => p.kind === 'emi');
+    const monthlyEmiTotal = activeEmis.reduce((s, p) => s + p.monthlyAmount, 0);
+    const remainingEmiTotal = activeEmis.reduce((s, p) => s + p.remainingAmount, 0);
+    const nonEmiDebtTotal = myBuckets
+      .filter((b) => b.type === 'loan_taken')
+      .reduce((s, b) => s + b.balance, 0);
+    const totalRemainingDebt = remainingEmiTotal + nonEmiDebtTotal;
+    const maxMonthsLeft = activeEmis.reduce(
+      (max, p) => Math.max(max, p.remainingInstallments || 0),
+      0
+    );
+    return {
+      emiCount: activeEmis.length,
+      monthlyEmiTotal,
+      totalRemainingDebt,
+      maxMonthsLeft,
+    };
+  }, [activePlans, myBuckets]);
+
   // Net saved calculation
   const incomePaise = monthSummary?.totalIncome ?? 0;
   const expensePaise = monthSummary?.totalExpense ?? 0;
@@ -415,7 +441,7 @@ export function DashboardHomeClient() {
       />
 
       {/* Main Content Workspace */}
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-24 sm:pb-10 w-full space-y-5 flex-1 min-w-0">
+      <main className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7 pb-24 sm:pb-24 w-full space-y-5 flex-1 min-w-0">
         {/* Live Alerts Banner (for loan / kuri dues) */}
         <DashboardAlertsBanner
           onOpenTransfer={(data) => handleOpenTransfer(data.toBucketId)}
@@ -522,11 +548,11 @@ export function DashboardHomeClient() {
           </div>
 
           {/* 2. Total Income */}
-          <div className="bg-gradient-to-br from-blue-500/10 via-card to-card border border-blue-500/20 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between min-w-0">
+          <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between min-w-0">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                  Monthly Income
+                  Income
                 </span>
                 <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
                   <ArrowDownLeft className="w-4 h-4" aria-hidden="true" />
@@ -537,16 +563,16 @@ export function DashboardHomeClient() {
               </p>
             </div>
             <p className="text-[11px] text-muted mt-3 pt-2 border-t border-border/60">
-              Inflow in {formatMonthTitle(selectedMonth)}
+              Received in {formatMonthTitle(selectedMonth)}
             </p>
           </div>
 
           {/* 3. Total Expense */}
-          <div className="bg-gradient-to-br from-rose-500/10 via-card to-card border border-rose-500/20 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between min-w-0">
+          <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between min-w-0">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                  Monthly Expenses
+                  Expenses
                 </span>
                 <span className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -557,18 +583,12 @@ export function DashboardHomeClient() {
               </p>
             </div>
             <p className="text-[11px] text-muted mt-3 pt-2 border-t border-border/60">
-              Household bills, groceries &amp; spending
+              Bills, groceries &amp; EMIs paid
             </p>
           </div>
 
-          {/* 4. Net Saved / Remaining Balance */}
-          <div
-            className={`bg-gradient-to-br ${
-              netSavedPaise >= 0
-                ? 'from-indigo-500/10 via-card to-card border-indigo-500/20'
-                : 'from-amber-500/10 via-card to-card border-amber-500/20'
-            } border rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between min-w-0`}
-          >
+          {/* 4. Saved / Spent Extra */}
+          <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between min-w-0">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -578,9 +598,9 @@ export function DashboardHomeClient() {
                       : 'text-amber-600 dark:text-amber-400'
                   }`}
                 >
-                  {netSavedPaise >= 0 ? 'Net Savings' : 'Net Deficit'}
+                  {netSavedPaise >= 0 ? 'Saved This Month' : 'Spent Extra'}
                 </span>
-                <span className="p-1.5 rounded-lg bg-card text-foreground shrink-0">
+                <span className="p-1.5 rounded-lg bg-muted/10 text-foreground shrink-0">
                   <PiggyBank className="w-4 h-4" aria-hidden="true" />
                 </span>
               </div>
@@ -593,7 +613,7 @@ export function DashboardHomeClient() {
               </p>
             </div>
             <div className="text-[11px] text-muted mt-3 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-              <span>{netSavedPaise >= 0 ? 'Monthly surplus' : 'Expenses exceeded income'}</span>
+              <span>{netSavedPaise >= 0 ? 'Left after expenses' : 'Above monthly income'}</span>
               {savingsRate !== null && (
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
                   {savingsRate}% saved
@@ -603,6 +623,34 @@ export function DashboardHomeClient() {
           </div>
         </section>
 
+        {/* Quiet Single-Line Debt & EMI Glance Strip */}
+        {(emiAndDebtSummary.totalRemainingDebt > 0 || emiAndDebtSummary.emiCount > 0) && (
+          <Link
+            href="/plans"
+            className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 rounded-2xl bg-card border border-border hover:border-primary/40 transition-colors text-xs shadow-2xs"
+          >
+            <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+              <span className="p-1.5 rounded-lg bg-primary/10 text-primary shrink-0">
+                <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+              <span className="font-semibold text-foreground">
+                Active EMIs &amp; Debt:
+              </span>
+              <span className="font-mono font-bold text-foreground">
+                {formatINR(emiAndDebtSummary.totalRemainingDebt)} remaining
+              </span>
+              {emiAndDebtSummary.monthlyEmiTotal > 0 && (
+                <span className="text-muted">
+                  • {formatINR(emiAndDebtSummary.monthlyEmiTotal)}/mo ({emiAndDebtSummary.emiCount} active • up to {emiAndDebtSummary.maxMonthsLeft} mos left)
+                </span>
+              )}
+            </div>
+            <span className="text-primary font-bold whitespace-nowrap">
+              Open EMIs &amp; Debt →
+            </span>
+          </Link>
+        )}
+
         {/* ========================================================
             LAPTOP BENTO WORKSPACE: 5/7 SPLIT (STACKED ON MOBILE)
            ======================================================== */}
@@ -611,28 +659,23 @@ export function DashboardHomeClient() {
           <div className="lg:col-span-5 space-y-5 min-w-0">
             {/* ACCOUNTS & BALANCES */}
             <section className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 min-w-0">
-              <div className="space-y-2.5 pb-3.5 border-b border-border">
-                <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
+                <div className="min-w-0">
                   <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
                     <Wallet className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                    <span>Accounts &amp; Balances</span>
+                    <span>My Accounts</span>
                   </h2>
-                  <Link
-                    href="/buckets"
-                    className="text-xs font-semibold text-primary hover:underline whitespace-nowrap shrink-0"
-                  >
-                    Manage →
-                  </Link>
+                  <p className="text-[11px] text-muted mt-0.5">
+                    Spendable {formatINR(myLiquidTotal)}
+                    {myLockedSavingsTotal > 0 ? ` • Saved/Locked ${formatINR(myLockedSavingsTotal)}` : ''}
+                  </p>
                 </div>
-
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-medium">
-                    Spendable: <strong className="font-mono font-bold">{formatINR(myLiquidTotal)}</strong>
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[11px] font-medium">
-                    Locked: <strong className="font-mono font-bold">{formatINR(myLockedSavingsTotal)}</strong>
-                  </span>
-                </div>
+                <Link
+                  href="/buckets"
+                  className="text-xs font-semibold text-primary hover:underline whitespace-nowrap shrink-0"
+                >
+                  All Accounts →
+                </Link>
               </div>
 
               {/* My Accounts List */}
@@ -845,203 +888,147 @@ export function DashboardHomeClient() {
             </section>
           </div>
 
-          {/* RIGHT COLUMN (lg: 7 cols): LIVE TRANSACTIONS FEED */}
-          <section className="lg:col-span-7 bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 min-w-0">
-            {/* Transactions Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-border">
+          {/* RIGHT COLUMN (lg: 7 cols): CLEAN RECENT ACTIVITY FEED */}
+          <section className="lg:col-span-7 bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 min-w-0">
+            {/* Calm Header: Title + See All Link + Collapsible Filters */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
                     <Receipt className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                    <span>Transactions</span>
+                    <span>Recent Activity</span>
                   </h2>
-                  <Link
-                    href="/transactions"
-                    className="text-[11px] font-semibold text-primary hover:underline whitespace-nowrap"
-                  >
-                    Full Ledger →
-                  </Link>
+                  <span className="text-[11px] text-muted">
+                    ({filteredMetrics.count} in{' '}
+                    {selectedDay
+                      ? new Date(selectedDay).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+                      : formatMonthTitle(selectedMonth)}
+                    )
+                  </span>
                 </div>
-                <p className="text-[11px] text-muted mt-0.5">
-                  {selectedDay
-                    ? `Records for ${new Date(selectedDay).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}`
-                    : `Records for ${formatMonthTitle(selectedMonth)}`}
-                </p>
               </div>
 
-              {/* Compact Date Filter */}
-              <div className="inline-flex items-center gap-1.5 bg-background border border-border rounded-xl px-2.5 py-1.5 text-xs self-start sm:self-auto max-w-full">
-                <Calendar className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
-                <input
-                  type="date"
-                  value={selectedDay}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSelectedDay(val);
-                    if (val) {
-                      setSelectedMonth(val.substring(0, 7));
-                    }
-                  }}
-                  className="bg-transparent border-none text-foreground font-semibold text-xs focus:outline-hidden cursor-pointer min-w-0 max-w-[125px]"
-                  title="Filter by specific date"
-                  aria-label="Filter by date"
-                />
-                {selectedDay ? (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDay('')}
-                    className="text-[11px] font-bold text-rose-500 hover:text-rose-600 px-1.5 py-0.5 rounded cursor-pointer whitespace-nowrap shrink-0"
-                    title="Clear to view All Month"
-                  >
-                    ✕ All Month
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedDay(todayIsoDate);
-                      setSelectedMonth(todayIsoDate.substring(0, 7));
-                    }}
-                    className="text-[11px] font-bold text-primary hover:text-primary/80 bg-primary/10 px-2 py-0.5 rounded-md cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    Today
-                  </button>
-                )}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen((prev) => !prev)}
+                  aria-expanded={filtersOpen}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                    filtersOpen || filterType !== 'all' || selectedDay || filterOwner !== 'me'
+                      ? 'bg-primary/10 border-primary/30 text-primary'
+                      : 'bg-background border-border text-muted hover:text-foreground'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Filters</span>
+                </button>
+
+                <Link
+                  href="/transactions"
+                  className="text-xs font-semibold text-primary hover:underline whitespace-nowrap"
+                >
+                  All History →
+                </Link>
               </div>
             </div>
 
-            {/* Filter Strip Row 1: Member Scope Pills + Dynamic Summary */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
-              {partner ? (
-                <div className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 bg-background border border-border rounded-xl shadow-2xs self-start">
-                  <button
-                    type="button"
-                    onClick={() => setFilterOwner('me')}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                      filterOwner === 'me'
-                        ? 'bg-emerald-600 text-white shadow-xs font-bold'
-                        : 'text-muted hover:text-foreground'
-                    }`}
-                  >
-                    <UserCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>My Transactions</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setFilterOwner('partner')}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                      filterOwner === 'partner'
-                        ? 'bg-purple-600 text-white shadow-xs font-bold'
-                        : 'text-muted hover:text-foreground'
-                    }`}
-                  >
-                    <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{partner.name}&apos;s</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setFilterOwner('all')}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                      filterOwner === 'all'
-                        ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                        : 'text-muted hover:text-foreground'
-                    }`}
-                  >
-                    <span>All</span>
-                  </button>
-                </div>
-              ) : (
-                <span className="text-xs font-medium text-muted">
-                  {filteredMetrics.count} recorded entries
-                </span>
-              )}
-
-              {/* Active Filtered Total Pill */}
-              <div className="self-start sm:self-auto shrink-0">
-                {filterType === 'expense' && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-xs whitespace-nowrap">
-                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Expenses:</span>
-                    <span className="font-mono">{formatINR(filteredMetrics.expenseSum)}</span>
-                  </div>
-                )}
-                {filterType === 'income' && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-xs whitespace-nowrap">
-                    <ArrowDownLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Income:</span>
-                    <span className="font-mono">{formatINR(filteredMetrics.incomeSum)}</span>
-                  </div>
-                )}
-                {filterType === 'transfer' && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 font-bold text-xs whitespace-nowrap">
-                    <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Moved:</span>
-                    <span className="font-mono">{formatINR(filteredMetrics.transferSum)}</span>
-                  </div>
-                )}
-                {filterType === 'all' && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/15 border border-border text-foreground font-semibold text-xs whitespace-nowrap">
-                    <span>
-                      {filterOwner === 'me'
-                        ? 'My Net Flow:'
-                        : filterOwner === 'partner'
-                        ? `${partner?.name || 'Partner'}'s Net:`
-                        : 'Net Flow:'}
-                    </span>
-                    <span
-                      className={`font-mono font-bold ${
-                        filteredMetrics.netSum >= 0
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
-                      }`}
-                    >
-                      {filteredMetrics.netSum >= 0 ? '+' : ''}
-                      {formatINR(filteredMetrics.netSum)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Filter Strip Row 2: Search + Type Tabs */}
-            <div className="flex flex-col md:flex-row md:items-center gap-2.5 min-w-0">
+            {/* Single Clean Primary Toolbar: Search + Quick Type Select / Member Scope */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
               <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   type="text"
-                  placeholder="Search note, description, or category..."
+                  placeholder="Search note or category..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-hidden focus:border-primary"
                 />
               </div>
 
-              <div className="inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 p-1 bg-background border border-border rounded-xl self-start md:self-auto">
-                {(
-                  [
-                    { key: 'all', label: 'All' },
-                    { key: 'income', label: '+ Income' },
-                    { key: 'expense', label: '- Expense' },
-                    { key: 'transfer', label: '⇄ Transfer' },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setFilterType(tab.key)}
-                    className={`text-xs px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                      filterType === tab.key
-                        ? 'bg-primary text-primary-foreground shadow-xs'
-                        : 'text-muted hover:text-foreground'
-                    }`}
+              <div className="flex items-center gap-2 flex-wrap">
+                {partner && (
+                  <select
+                    aria-label="Filter by household member"
+                    value={filterOwner}
+                    onChange={(e) => setFilterOwner(e.target.value as 'me' | 'partner' | 'all')}
+                    className="px-2.5 py-2 rounded-xl bg-background border border-border text-xs font-semibold text-foreground cursor-pointer focus:outline-hidden focus:border-primary"
                   >
-                    {tab.label}
-                  </button>
-                ))}
+                    <option value="me">My Entries</option>
+                    <option value="partner">{partner.name}&apos;s</option>
+                    <option value="all">Everyone</option>
+                  </select>
+                )}
+
+                <select
+                  aria-label="Filter by entry type"
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value as 'all' | 'income' | 'expense' | 'transfer')}
+                  className="px-2.5 py-2 rounded-xl bg-background border border-border text-xs font-semibold text-foreground cursor-pointer focus:outline-hidden focus:border-primary"
+                >
+                  <option value="all">All Types</option>
+                  <option value="income">+ Income</option>
+                  <option value="expense">- Expense</option>
+                  <option value="transfer">⇄ Transfer</option>
+                </select>
               </div>
             </div>
+
+            {/* Optional Expanded Date & Summary Drawer */}
+            {filtersOpen && (
+              <div className="p-3 rounded-xl bg-background/80 border border-border flex flex-wrap items-center justify-between gap-2.5 text-xs animate-in fade-in duration-150">
+                <div className="inline-flex items-center gap-1.5 bg-card border border-border rounded-xl px-2.5 py-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                  <input
+                    type="date"
+                    value={selectedDay}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSelectedDay(val);
+                      if (val) {
+                        setSelectedMonth(val.substring(0, 7));
+                      }
+                    }}
+                    className="bg-transparent border-none text-foreground font-semibold text-xs focus:outline-hidden cursor-pointer min-w-0 max-w-[125px]"
+                    title="Filter by specific date"
+                    aria-label="Filter by date"
+                  />
+                  {selectedDay ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDay('')}
+                      className="text-[11px] font-bold text-rose-500 hover:text-rose-600 px-1.5 py-0.5 rounded cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      ✕ Clear Date
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDay(todayIsoDate);
+                        setSelectedMonth(todayIsoDate.substring(0, 7));
+                      }}
+                      className="text-[11px] font-bold text-primary hover:text-primary/80 bg-primary/10 px-2 py-0.5 rounded-md cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Today
+                    </button>
+                  )}
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card border border-border text-foreground font-semibold whitespace-nowrap">
+                  <span>Filtered Net:</span>
+                  <span
+                    className={`font-mono font-bold ${
+                      filteredMetrics.netSum >= 0
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                  >
+                    {filteredMetrics.netSum >= 0 ? '+' : ''}
+                    {formatINR(filteredMetrics.netSum)}
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* Active Category Filter Badge */}
             {filterCategory !== 'all' && (

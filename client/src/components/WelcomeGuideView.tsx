@@ -148,7 +148,7 @@ export function WelcomeGuideView({
       {/* Main Content */}
       <main
         className={`flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 sm:pt-10 space-y-12 sm:space-y-16 min-w-0 ${
-          isAuthenticated ? 'pb-24 sm:pb-14' : 'pb-14'
+          isAuthenticated ? 'pb-24 sm:pb-24' : 'pb-14'
         }`}
       >
         {/* Session Expired Alert if returning from invalid token */}

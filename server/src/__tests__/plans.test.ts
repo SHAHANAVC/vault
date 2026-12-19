@@ -66,7 +66,7 @@ describe('Phase 7: EMI, Kuri and Recurring Payment Plans Integration Tests', () 
   async function createFundedBucket(
     cookie: string[],
     name: string,
-    type: 'bank' | 'cash' | 'kuri',
+    type: 'bank' | 'cash' | 'kuri' | 'fixed_savings',
     balancePaise: number,
     visibility: 'shared' | 'balance_only' | 'private' = 'shared'
   ) {
@@ -681,6 +681,99 @@ describe('Phase 7: EMI, Kuri and Recurring Payment Plans Integration Tests', () 
       expect(recRes.status).toBe(200);
       expect(recRes.body.matches).toBe(true);
       expect(recRes.body.mismatches).toHaveLength(0);
+    });
+  });
+
+  describe('Ongoing Pre-Vault EMIs and Recurring Savings Plans', () => {
+    it('creates an ongoing EMI with initialPaidAmount/Installments without debiting bank, preserves floor on void', async () => {
+      const { owner } = await setupHousehold();
+      const bank = await createFundedBucket(owner.cookie, 'Primary Bank', 'bank', 2000000); // ₹20,000
+
+      // Ongoing Loan: Total ₹19,242, Paid ₹4,800 (3 installments of 12), Monthly ₹1,603
+      const createRes = await request(app).post('/plans').set('Cookie', owner.cookie).send({
+        kind: 'emi',
+        name: 'Personal Loan',
+        providerName: 'HDB',
+        category: 'Personal Loan',
+        totalAmount: 1924200,
+        monthlyAmount: 160300,
+        totalInstallments: 12,
+        initialPaidInstallments: 3,
+        initialPaidAmount: 480000,
+        startDate: '2026-09-04T00:00:00.000Z',
+        dueDay: 4,
+        payFromBucketId: bank.id,
+        visibility: 'shared',
+      });
+
+      expect(createRes.status).toBe(201);
+      expect(createRes.body.paidInstallments).toBe(3);
+      expect(createRes.body.paidAmount).toBe(480000);
+      expect(createRes.body.remainingAmount).toBe(1444200);
+      expect(createRes.body.remainingInstallments).toBe(9);
+      expect(createRes.body.providerName).toBe('HDB');
+      expect(createRes.body.category).toBe('Personal Loan');
+      expect(createRes.body.estimatedEndDate).toContain('2027-08-04');
+
+      // Bank balance untouched by historical progress
+      const bucketAfterCreate = await Bucket.findById(bank.id);
+      expect(bucketAfterCreate?.balance).toBe(2000000);
+
+      // Pay 4th installment
+      const pay4Res = await request(app).post(`/plans/${createRes.body.id}/pay`).set('Cookie', owner.cookie).send({});
+      expect(pay4Res.status).toBe(201);
+      expect(pay4Res.body.plan.paidInstallments).toBe(4);
+      expect(pay4Res.body.plan.paidAmount).toBe(480000 + 160300);
+      expect(pay4Res.body.plan.remainingInstallments).toBe(8);
+
+      // Void 4th installment -> rolls back cleanly to pre-Vault baseline (3 / 480,000), NOT 0!
+      const voidRes = await request(app)
+        .post(`/transactions/${pay4Res.body.transaction.id}/void`)
+        .set('Cookie', owner.cookie)
+        .send({ reason: 'Wrong date' });
+      expect(voidRes.status).toBe(200);
+
+      const planAfterVoid = await request(app).get(`/plans/${createRes.body.id}`).set('Cookie', owner.cookie);
+      expect(planAfterVoid.status).toBe(200);
+      expect(planAfterVoid.body.plan.paidInstallments).toBe(3);
+      expect(planAfterVoid.body.plan.paidAmount).toBe(480000);
+      expect(planAfterVoid.body.plan.remainingInstallments).toBe(9);
+    });
+
+    it('supports savings_plan (RD / LIC / GDS) with transfer to savings bucket and auto-completion', async () => {
+      const { owner } = await setupHousehold();
+      const bank = await createFundedBucket(owner.cookie, 'Checking Bank', 'bank', 1000000);
+      const rdBucket = await createFundedBucket(owner.cookie, 'OSCB RD Pool', 'fixed_savings', 0);
+
+      const planRes = await request(app).post('/plans').set('Cookie', owner.cookie).send({
+        kind: 'savings_plan',
+        name: 'OSCB RD',
+        providerName: 'OSCB',
+        category: 'RD',
+        totalAmount: 400000, // ₹4,000 total
+        monthlyAmount: 200000, // ₹2,000 monthly
+        totalInstallments: 2,
+        savingsBucketId: rdBucket.id,
+        startDate: '2026-01-05T00:00:00.000Z',
+        dueDay: 5,
+        payFromBucketId: bank.id,
+      });
+
+      expect(planRes.status).toBe(201);
+      expect(planRes.body.kind).toBe('savings_plan');
+
+      const pay1 = await request(app).post(`/plans/${planRes.body.id}/pay`).set('Cookie', owner.cookie).send({});
+      expect(pay1.status).toBe(201);
+      expect(pay1.body.transaction.type).toBe('transfer');
+
+      const pay2 = await request(app).post(`/plans/${planRes.body.id}/pay`).set('Cookie', owner.cookie).send({});
+      expect(pay2.status).toBe(201);
+      expect(pay2.body.plan.status).toBe('completed');
+
+      const updatedBank = await Bucket.findById(bank.id);
+      const updatedRd = await Bucket.findById(rdBucket.id);
+      expect(updatedBank?.balance).toBe(600000);
+      expect(updatedRd?.balance).toBe(400000);
     });
   });
 });

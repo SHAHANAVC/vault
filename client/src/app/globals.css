@@ -107,3 +107,120 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Viewport-aware popover dropdown anchored to trigger */
+[popover].vault-dropdown-panel {
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 20px 35px -10px rgb(0 0 0 / 0.18), 0 8px 16px -6px rgb(0 0 0 / 0.1);
+}
+
+[popover].vault-dropdown-panel:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+[popover].vault-dropdown-panel:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+@supports (position-area: block-end) {
+  [popover].vault-dropdown-panel {
+    inset: auto;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  [popover].vault-dropdown-panel {
+    position: fixed;
+    inset: 4.25rem 1rem auto auto;
+    margin: 0;
+    max-inline-size: calc(100dvw - 2rem);
+  }
+}
+
+/* Container-responsive sticky data table (Plans & Debt Sheet View) */
+.vault-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72dvh);
+  container-type: inline-size;
+}
+
+.vault-sheet-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.vault-sheet-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--card);
+}
+
+.vault-sheet-table tbody th,
+.vault-sheet-table tfoot th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+@container (width < 680px) {
+  .vault-sheet-table,
+  .vault-sheet-table thead,
+  .vault-sheet-table tbody,
+  .vault-sheet-table tfoot,
+  .vault-sheet-table tr,
+  .vault-sheet-table th,
+  .vault-sheet-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .vault-sheet-table thead {
+    display: none;
+  }
+
+  .vault-sheet-table tbody tr,
+  .vault-sheet-table tfoot tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    overflow: hidden;
+  }
+
+  .vault-sheet-table tbody th,
+  .vault-sheet-table tfoot th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .vault-sheet-table td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: right;
+  }
+
+  .vault-sheet-table td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-align: left;
+  }
+
+  .vault-sheet-table td:not([data-label]) {
+    display: none;
+  }
+}

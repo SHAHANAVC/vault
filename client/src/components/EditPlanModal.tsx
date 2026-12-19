@@ -18,6 +18,8 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
   const updatePlanMutation = useUpdatePlan();
 
   const [name, setName] = useState('');
+  const [providerName, setProviderName] = useState('');
+  const [category, setCategory] = useState('');
   const [note, setNote] = useState('');
   const [dueDay, setDueDay] = useState('5');
   const [reminderDaysBefore, setReminderDaysBefore] = useState('3');
@@ -34,12 +36,14 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
   const canEditTerms = plan ? plan.paidInstallments === 0 : false;
 
   const [syncedKey, setSyncedKey] = useState<string>('');
-  const syncKey = isOpen && plan ? `${plan.id}:${plan.name}:${plan.dueDay}:${plan.monthlyAmount}` : '';
+  const syncKey = isOpen && plan ? `${plan.id}:${plan.name}:${plan.providerName || ''}:${plan.category || ''}:${plan.dueDay}:${plan.monthlyAmount}` : '';
 
   if (syncKey !== syncedKey) {
     setSyncedKey(syncKey);
     if (plan && isOpen) {
       setName(plan.name || '');
+      setProviderName(plan.providerName || '');
+      setCategory(plan.category || '');
       setNote(plan.note || '');
       setDueDay(plan.dueDay ? plan.dueDay.toString() : '5');
       setReminderDaysBefore(
@@ -65,6 +69,8 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
 
     const payload: UpdatePlanInput = {
       name: name.trim(),
+      providerName: providerName.trim() || undefined,
+      category: category.trim() || undefined,
       note: note.trim() || undefined,
       dueDay: parseInt(dueDay, 10) || 1,
       reminderDaysBefore: parseInt(reminderDaysBefore, 10) || 0,
@@ -111,7 +117,13 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
             <div>
               <h2 className="text-base sm:text-lg font-bold text-foreground">Edit Plan</h2>
               <span className="text-xs text-muted font-sans capitalize">
-                {plan.kind === 'kuri' ? 'Kuri Chit' : plan.kind === 'gold_scheme' ? 'Gold Scheme' : 'EMI Plan'}
+                {plan.kind === 'kuri'
+                  ? 'Chit Fund (Kuri)'
+                  : plan.kind === 'gold_scheme'
+                  ? 'Gold Scheme'
+                  : plan.kind === 'savings_plan'
+                  ? 'Savings Plan'
+                  : 'EMI / Debt Plan'}
               </span>
             </div>
           </div>
@@ -148,6 +160,34 @@ export function EditPlanModal({ plan, isOpen, onClose }: EditPlanModalProps) {
                 placeholder="e.g. Home Loan EMI, Monthly Chit Fund"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all font-semibold"
               />
+            </div>
+
+            {/* Provider & Category */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Bank / Institution
+                </label>
+                <input
+                  type="text"
+                  value={providerName}
+                  onChange={(e) => setProviderName(e.target.value)}
+                  placeholder="e.g. HDB, IDFC, LIC"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Category / Type
+                </label>
+                <input
+                  type="text"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="e.g. Personal Loan, RD, Insurance"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
+                />
+              </div>
             </div>
 
             {/* Pay From Bucket */}

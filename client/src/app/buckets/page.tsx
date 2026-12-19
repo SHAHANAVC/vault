@@ -50,13 +50,13 @@ const FILTER_TABS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { key: 'all', label: 'All Funds', icon: Layers },
+  { key: 'all', label: 'All Accounts', icon: Layers },
   { key: 'cash', label: 'Cash', icon: Banknote },
   { key: 'bank', label: 'Banks', icon: Landmark },
-  { key: 'fixed_savings', label: 'Fixed Savings', icon: ShieldCheck },
-  { key: 'kuri', label: 'Kuri', icon: Coins },
+  { key: 'fixed_savings', label: 'Locked Savings', icon: ShieldCheck },
+  { key: 'kuri', label: 'Chit / Kuri', icon: Coins },
   { key: 'gold_scheme', label: 'Gold Scheme', icon: Sparkles },
-  { key: 'loans', label: 'Loans', icon: ArrowUpDown },
+  { key: 'loans', label: 'Loans & Cards', icon: ArrowUpDown },
 ];
 
 export default function BucketsPage() {
@@ -262,25 +262,25 @@ export default function BucketsPage() {
       {/* Unified Responsive Navbar */}
       <AppNavbar
         primaryAction={{
-          label: 'Add Bucket',
-          mobileLabel: 'Bucket',
+          label: 'Add Account',
+          mobileLabel: 'Account',
           onClick: handleOpenCreate,
         }}
       />
 
       {/* Main Body */}
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 sm:pb-10 flex-1 w-full space-y-6 min-w-0">
+      <main className="max-w-6xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 pb-24 sm:pb-24 flex-1 w-full space-y-6 min-w-0">
         {/* Banner Title & Description */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5 flex-wrap">
-              <span>Financial Buckets</span>
+              <span>Accounts &amp; Wallets</span>
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold">
                 {buckets.length} Active
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl leading-relaxed">
-              Organize cash, bank accounts, community kuri funds, fixed savings, and loan commitments with strict ledger isolation and partner privacy.
+              Organize your cash, bank accounts, locked savings, chit funds, credit cards, and loans in one simple place.
             </p>
           </div>
 
@@ -319,7 +319,7 @@ export default function BucketsPage() {
             <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-500 to-emerald-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
-                <span>Net Portfolio</span>
+                <span>Total Net Worth</span>
                 <Wallet className="w-4 h-4 text-primary shrink-0" />
               </div>
               <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
@@ -338,7 +338,7 @@ export default function BucketsPage() {
             <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
-                <span>Liquid Funds</span>
+                <span>Spendable Cash</span>
                 <Landmark className="w-4 h-4 text-cyan-500 shrink-0" />
               </div>
               <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
@@ -351,7 +351,7 @@ export default function BucketsPage() {
             <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-amber-500 to-yellow-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
-                <span>Locked Reserves &amp; Kuri</span>
+                <span>Savings &amp; Chits</span>
                 <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
               </div>
               <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
@@ -364,16 +364,16 @@ export default function BucketsPage() {
             <div className="p-4 sm:p-4.5 rounded-2xl bg-card/90 backdrop-blur-md border border-border/80 shadow-xs relative overflow-hidden group hover:border-primary/50 transition-all min-w-0">
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-indigo-500 to-rose-400" />
               <div className="flex items-center justify-between text-muted text-xs font-medium mb-1.5">
-                <span>Receivables &amp; Loans</span>
+                <span>Loans &amp; Credit Cards</span>
                 <ArrowUpDown className="w-4 h-4 text-indigo-400 shrink-0" />
               </div>
               <div className="text-xl sm:text-2xl font-extrabold text-foreground font-mono tabular-nums tracking-tight truncate">
                 {formatINR(metrics.loansGiven - metrics.loansTaken)}
               </div>
               <div className="text-[11px] text-muted mt-1 flex items-center gap-1.5 flex-wrap">
-                <span className="text-emerald-500">+{formatINR(metrics.loansGiven)}</span>
-                <span>/</span>
-                <span className="text-rose-500">-{formatINR(metrics.loansTaken)}</span>
+                <span className="text-emerald-500">To receive +{formatINR(metrics.loansGiven)}</span>
+                <span>•</span>
+                <span className="text-rose-500">Owe -{formatINR(metrics.loansTaken)}</span>
               </div>
             </div>
           </div>
@@ -393,7 +393,7 @@ export default function BucketsPage() {
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                <span>My Buckets</span>
+                <span>My Accounts</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                     ownerFilter === 'mine' ? 'bg-white/25 text-white' : 'bg-muted/15 text-muted'

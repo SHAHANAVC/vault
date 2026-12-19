@@ -153,7 +153,13 @@ export function DashboardAlertsBanner({
                         <ArrowRight className="w-3 h-3 shrink-0 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
                       </Link>
                       <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 uppercase font-sans shrink-0">
-                        {isKuri ? 'Kuri Chit' : 'EMI'}
+                        {alert.kind === 'kuri'
+                          ? 'Chit / Kuri'
+                          : alert.kind === 'gold_scheme'
+                          ? 'Gold Scheme'
+                          : alert.kind === 'savings_plan'
+                          ? 'Savings Plan'
+                          : 'EMI'}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-muted mt-0.5">
