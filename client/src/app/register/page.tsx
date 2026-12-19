@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema, RegisterInput } from '@vault/shared';
 import { Eye, EyeOff } from 'lucide-react';
+import { VaultLogo } from '../../components/VaultLogo';
 
 function RegisterForm() {
   const router = useRouter();
@@ -77,9 +78,7 @@ function RegisterForm() {
       <div className="w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xl mb-3 shadow-lg shadow-emerald-500/5">
-            V
-          </div>
+          <VaultLogo className="h-12 w-12 mx-auto mb-3 shadow-lg shadow-emerald-500/10" />
           <h1 className="text-2xl font-bold tracking-tight text-white">
             Create your Vault Account
           </h1>

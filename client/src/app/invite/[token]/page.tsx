@@ -9,6 +9,7 @@
 import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { VaultLogo } from '../../../components/VaultLogo';
 
 interface InvitePreview {
   valid: boolean;
@@ -127,9 +128,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
       <div className="w-full max-w-md">
         {/* Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xl mb-3 shadow-lg shadow-emerald-500/5">
-            V
-          </div>
+          <VaultLogo className="h-12 w-12 mx-auto mb-3 shadow-lg shadow-emerald-500/10" />
           <h1 className="text-2xl font-bold tracking-tight text-white">
             Partner Invitation
           </h1>

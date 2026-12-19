@@ -15,6 +15,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { AppNavbar } from './AppNavbar';
 import { ThemeToggle } from './ThemeToggle';
+import { VaultLogo } from './VaultLogo';
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -80,9 +81,7 @@ export function WelcomeGuideView({
                 href="/"
                 className="flex items-center gap-2 shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-primary/10 border border-primary/25 text-primary font-bold flex items-center justify-center text-sm sm:text-base shadow-xs">
-                  V
-                </div>
+                <VaultLogo />
                 <span className="text-sm sm:text-base font-bold tracking-tight text-foreground">
                   Vault
                 </span>
