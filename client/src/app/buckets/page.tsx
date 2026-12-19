@@ -260,13 +260,7 @@ export default function BucketsPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col">
       {/* Unified Responsive Navbar */}
-      <AppNavbar
-        primaryAction={{
-          label: 'Add Account',
-          mobileLabel: 'Account',
-          onClick: handleOpenCreate,
-        }}
-      />
+      <AppNavbar />
 
       {/* Main Body */}
       <main className="max-w-6xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 pb-24 sm:pb-24 flex-1 w-full space-y-6 min-w-0">
@@ -284,15 +278,26 @@ export default function BucketsPage() {
             </p>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-muted cursor-pointer select-none self-start sm:self-auto px-3 py-2 rounded-xl bg-card border border-border/70 hover:border-border transition-colors shrink-0">
-            <input
-              type="checkbox"
-              checked={includeArchived}
-              onChange={(e) => setIncludeArchived(e.target.checked)}
-              className="rounded border-border bg-card text-primary focus:ring-primary/40 cursor-pointer"
-            />
-            <span>Include archived accounts</span>
-          </label>
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
+            <label className="flex items-center gap-2 text-xs text-muted cursor-pointer select-none px-3 py-2 rounded-xl bg-card border border-border/70 hover:border-border transition-colors shrink-0">
+              <input
+                type="checkbox"
+                checked={includeArchived}
+                onChange={(e) => setIncludeArchived(e.target.checked)}
+                className="rounded border-border bg-card text-primary focus:ring-primary/40 cursor-pointer"
+              />
+              <span>Include archived accounts</span>
+            </label>
+
+            <button
+              type="button"
+              onClick={handleOpenCreate}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span>Add Account</span>
+            </button>
+          </div>
         </div>
 
         {/* Global Feedback Banner */}

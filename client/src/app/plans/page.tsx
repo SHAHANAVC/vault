@@ -170,13 +170,7 @@ export default function PlansPage() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col antialiased transition-colors duration-200">
-      <AppNavbar
-        primaryAction={{
-          label: 'New Plan',
-          mobileLabel: 'Plan',
-          onClick: () => setCreateModalOpen(true),
-        }}
-      />
+      <AppNavbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-8 pb-24 sm:pb-24 space-y-6 min-w-0">
         {/* Live Alerts Banner */}
@@ -200,6 +194,14 @@ export default function PlansPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setCreateModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span>Add Plan</span>
+            </button>
             {/* View Mode Toggle: Cards vs Sheet Table */}
             <div className="inline-flex items-center p-1 bg-muted/10 rounded-xl border border-border/60">
               <button

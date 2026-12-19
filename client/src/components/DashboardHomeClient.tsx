@@ -10,7 +10,7 @@
  *   5-slot bottom quick-action dock via AppNavbar.
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   formatINR,
@@ -252,6 +252,17 @@ export function DashboardHomeClient() {
   const [generatingInvite, setGeneratingInvite] = useState(false);
   const [copied, setCopied] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
+
+  // Support `/?invite=1` navigation triggered from the "+ Partner" pill on other pages
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('invite') !== '1') return;
+    window.history.replaceState(null, '', '/');
+    const rafId = window.requestAnimationFrame(() => {
+      setInviteModalOpen(true);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
 
   // Void transaction mutation
   const voidMutation = useVoidTransaction();

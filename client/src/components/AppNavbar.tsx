@@ -34,7 +34,6 @@ import {
   Users,
   UserCheck,
   Home,
-  Split,
   BookOpen,
   ChevronDown,
 } from 'lucide-react';
@@ -44,16 +43,6 @@ export interface AppNavbarProps {
   onOpenExpense?: () => void;
   onOpenTransfer?: () => void;
   onOpenInvite?: () => void;
-  primaryAction?: {
-    label: string;
-    mobileLabel?: string;
-    onClick: () => void;
-    icon?: 'plus' | 'split';
-  };
-  secondaryAction?: {
-    label: string;
-    onClick: () => void;
-  };
   /** Set true on standalone detail pages or pages that don't need bottom dock */
   hideBottomBar?: boolean;
 }
@@ -77,8 +66,6 @@ export function AppNavbar({
   onOpenExpense,
   onOpenTransfer,
   onOpenInvite,
-  primaryAction,
-  secondaryAction,
   hideBottomBar = false,
 }: AppNavbarProps) {
   const pathname = usePathname();
@@ -199,9 +186,9 @@ export function AppNavbar({
   return (
     <>
       <header className="border-b border-border bg-card/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
-          {/* Left: Clean Brand & Partner Chip */}
-          <div className="flex items-center gap-2.5 min-w-0 shrink">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-4 min-w-0">
+          {/* Left: Clean Brand & Consistent Partner / Invite Chip */}
+          <div className="flex items-center gap-2.5 min-w-0 shrink lg:justify-self-start">
             <Link
               href="/"
               className="flex items-center gap-2 shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -220,10 +207,16 @@ export function AppNavbar({
                 <UserCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{partner.name}</span>
               </div>
-            ) : onOpenInvite ? (
+            ) : user ? (
               <button
                 type="button"
-                onClick={onOpenInvite}
+                onClick={() => {
+                  if (onOpenInvite) {
+                    onOpenInvite();
+                  } else {
+                    router.push('/?invite=1');
+                  }
+                }}
                 className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-[11px] font-semibold text-amber-700 dark:text-amber-400 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <Users className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -232,8 +225,8 @@ export function AppNavbar({
             ) : null}
           </div>
 
-          {/* Center: 4 Calm Core Links (Desktop / Laptop lg+) */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1.5">
+          {/* Center: 4 Calm Core Links Locked in Exact Center (Desktop / Laptop lg+) */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center justify-center gap-1.5">
             {PRIMARY_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isRouteActive(item.href);
@@ -261,22 +254,8 @@ export function AppNavbar({
             })}
           </nav>
 
-          {/* Right: Optional Contextual CTA + Profile & More Dropdown + Mobile Trigger */}
-          <div className="flex items-center gap-2 shrink-0">
-            {primaryAction && (
-              <button
-                type="button"
-                onClick={primaryAction.onClick}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap min-h-[34px]"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
-                <span className="hidden sm:inline">{primaryAction.label}</span>
-                {primaryAction.mobileLabel && (
-                  <span className="sm:hidden">{primaryAction.mobileLabel}</span>
-                )}
-              </button>
-            )}
-
+          {/* Right: Profile & More Dropdown + Mobile Trigger (Consistent Across Pages) */}
+          <div className="flex items-center justify-end gap-2 shrink-0 lg:justify-self-end">
             {/* Desktop Account / More Popover Dropdown */}
             <div className="hidden lg:block relative">
               <button
@@ -316,19 +295,23 @@ export function AppNavbar({
                         <UserCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span>Household with {partner.name}</span>
                       </div>
-                    ) : onOpenInvite ? (
+                    ) : (
                       <button
                         type="button"
                         onClick={() => {
                           closeAccountPopover();
-                          onOpenInvite();
+                          if (onOpenInvite) {
+                            onOpenInvite();
+                          } else {
+                            router.push('/?invite=1');
+                          }
                         }}
                         className="w-full py-1.5 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Invite Partner</span>
                       </button>
-                    ) : null}
+                    )}
                   </div>
                 )}
 
@@ -360,19 +343,6 @@ export function AppNavbar({
                     );
                   })}
 
-                  {secondaryAction && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        closeAccountPopover();
-                        secondaryAction.onClick();
-                      }}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-primary bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer text-left"
-                    >
-                      <Split className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{secondaryAction.label}</span>
-                    </button>
-                  )}
                 </nav>
 
                 {/* Theme & Sign Out */}
@@ -434,18 +404,22 @@ export function AppNavbar({
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
                       With {partner.name}
                     </span>
-                  ) : onOpenInvite ? (
+                  ) : (
                     <button
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
-                        onOpenInvite();
+                        if (onOpenInvite) {
+                          onOpenInvite();
+                        } else {
+                          router.push('/?invite=1');
+                        }
                       }}
                       className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25 shrink-0 cursor-pointer"
                     >
                       + Partner
                     </button>
-                  ) : null}
+                  )}
                 </div>
               )}
 
@@ -481,22 +455,8 @@ export function AppNavbar({
                 })}
               </nav>
 
-              {/* Secondary Action + Theme + Sign Out */}
+              {/* Theme + Sign Out */}
               <div className="pt-2 border-t border-border/70 space-y-2">
-                {secondaryAction && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      secondaryAction.onClick();
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-primary bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer min-h-[44px]"
-                  >
-                    <Split className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{secondaryAction.label}</span>
-                  </button>
-                )}
-
                 <div className="flex items-center justify-between gap-2 px-1">
                   <ThemeToggle />
 

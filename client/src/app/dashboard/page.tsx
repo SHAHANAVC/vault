@@ -289,24 +289,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col">
       {/* Unified Responsive Top Navbar + Mobile Bottom Dock */}
-      <AppNavbar
-        primaryAction={{
-          label: 'Record Tx',
-          mobileLabel: 'Record',
-          onClick: () => {
-            setSelectedBucketForTx(null);
-            setTxModalMode('single');
-            setTxModalOpen(true);
-          },
-        }}
-        secondaryAction={{
-          label: 'Split Salary',
-          onClick: () => {
-            setTxModalMode('split-income');
-            setTxModalOpen(true);
-          },
-        }}
-      />
+      <AppNavbar />
 
       {/* Main Container */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 sm:pb-24 space-y-5 min-w-0">
@@ -366,7 +349,34 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-card border border-border p-1 rounded-xl shadow-2xs self-start sm:self-end md:self-auto">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-end md:self-auto">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedBucketForTx(null);
+                setTxModalMode('split-income');
+                setTxModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted/10 text-xs font-semibold text-foreground transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Split className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+              <span>Split Salary</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedBucketForTx(null);
+                setTxModalMode('single');
+                setTxModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span>Record Tx</span>
+            </button>
+
+            <div className="flex items-center gap-1.5 bg-card border border-border p-1 rounded-xl shadow-2xs">
             <button
               type="button"
               onClick={() => setSelectedMonth((m) => offsetMonth(m, -1))}
@@ -401,6 +411,7 @@ export default function DashboardPage() {
                 Today
               </button>
             )}
+            </div>
           </div>
         </section>
 
