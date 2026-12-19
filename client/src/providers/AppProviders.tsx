@@ -21,6 +21,15 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('wheel', handleWheel);
   }, []);
 
+  // Register lightweight privacy-first PWA service worker for Chrome Install / Home Screen support
+  React.useEffect(() => {
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+        // Silent failure if SW registration is unsupported or blocked
+      });
+    }
+  }, []);
+
   const [queryClient] = useState(
     () =>
       new QueryClient({
