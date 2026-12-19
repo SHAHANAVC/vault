@@ -12,3 +12,4 @@ export * from './transaction';
 export * from './plan';
 export * from './party';
 export * from './loan';
+export * from './assistant';

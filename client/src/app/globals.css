@@ -108,6 +108,32 @@
   scrollbar-width: none;
 }
 
+/* Native top-layer modal scroll containment & light-dismiss styling */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+dialog.vault-ai-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+}
+
+@media (min-width: 640px) {
+  dialog.vault-ai-dialog[open] {
+    margin: 0;
+    position: fixed;
+    inset: auto 1.25rem 5.25rem auto;
+  }
+}
+
 /* Viewport-aware popover dropdown anchored to trigger */
 [popover].vault-dropdown-panel {
   border-radius: 1rem;

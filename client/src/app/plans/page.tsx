@@ -9,8 +9,8 @@
  * - Ongoing pre-Vault EMI creation, payment recording with shortfall check, payouts & redemptions
  */
 
-import React, { useState, useMemo } from 'react';
-import { formatINR, PublicPlan, PlanKind } from '@vault/shared';
+import React, { useState, useMemo, useEffect } from 'react';
+import { formatINR, PublicPlan, PlanKind, AssistantPlanPrefill } from '@vault/shared';
 import { usePlans } from '../../lib/planHooks';
 import { useAuthMe, useBuckets } from '../../lib/bucketHooks';
 import { AppNavbar } from '../../components/AppNavbar';
@@ -113,6 +113,7 @@ export default function PlansPage() {
 
   // Modal States
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [planPrefill, setPlanPrefill] = useState<AssistantPlanPrefill | null>(null);
   const [editPlan, setEditPlan] = useState<PublicPlan | null>(null);
   const [payPlan, setPayPlan] = useState<PublicPlan | null>(null);
   const [payoutPlan, setPayoutPlan] = useState<PublicPlan | null>(null);
@@ -125,6 +126,26 @@ export default function PlansPage() {
     toBucketId?: string;
     amount?: number;
   }>({});
+
+  // Consume optional 1-click plan prefill triggered by Vault AI Guide
+  useEffect(() => {
+    const consumePrefill = () => {
+      try {
+        const raw = window.sessionStorage.getItem('vault_assistant_plan_prefill');
+        if (!raw) return;
+        window.sessionStorage.removeItem('vault_assistant_plan_prefill');
+        const parsed = JSON.parse(raw) as AssistantPlanPrefill;
+        setPlanPrefill(parsed);
+        setCreateModalOpen(true);
+      } catch {
+        // Ignore malformed storage data safely
+      }
+    };
+
+    consumePrefill();
+    window.addEventListener('vault:open-plan-prefill', consumePrefill);
+    return () => window.removeEventListener('vault:open-plan-prefill', consumePrefill);
+  }, []);
 
   const filteredPlans = useMemo(() => {
     return plans.filter((p) => {
@@ -392,7 +413,14 @@ export default function PlansPage() {
       </main>
 
       {/* Modals */}
-      <CreatePlanModal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)} />
+      <CreatePlanModal
+        isOpen={createModalOpen}
+        onClose={() => {
+          setCreateModalOpen(false);
+          setPlanPrefill(null);
+        }}
+        initialPrefill={planPrefill}
+      />
       <EditPlanModal plan={editPlan} isOpen={!!editPlan} onClose={() => setEditPlan(null)} />
       <PayPlanModal
         plan={payPlan}

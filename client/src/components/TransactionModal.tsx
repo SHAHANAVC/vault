@@ -17,6 +17,7 @@ import {
   rupeesToPaise,
   TransactionInput,
   PublicTransaction,
+  AssistantTransactionPrefill,
 } from '@vault/shared';
 import { useCreateTransaction, useUpdateTransaction } from '../lib/transactionHooks';
 import {
@@ -44,6 +45,7 @@ export interface TransactionModalProps {
   preselectedBucketId?: string;
   partnerName?: string | null;
   editingTransaction?: PublicTransaction | null;
+  initialPrefill?: AssistantTransactionPrefill | null;
 }
 
 type TabType = 'income' | 'expense' | 'transfer';
@@ -100,13 +102,15 @@ export function TransactionModal({
   preselectedBucketId,
   partnerName,
   editingTransaction,
+  initialPrefill,
 }: TransactionModalProps) {
   // Map initial mode
+  const effectiveInitialMode = initialPrefill?.txType ?? initialMode;
   const resolvedInitialTab: TabType = editingTransaction
     ? ((editingTransaction.type as TabType) || 'income')
-    : initialMode === 'expense'
+    : effectiveInitialMode === 'expense'
     ? 'expense'
-    : initialMode === 'transfer' || initialMode === 'split-transfer'
+    : effectiveInitialMode === 'transfer' || effectiveInitialMode === 'split-transfer'
     ? 'transfer'
     : 'income';
 
@@ -149,36 +153,49 @@ export function TransactionModal({
         setSelectedBucketId(defaultBucket);
         setToBucketId(editingTransaction.toBucketId || defaultBucket);
       } else {
+        const nextModeInput = initialPrefill?.txType ?? initialMode;
         const mode: TabType =
-          initialMode === 'expense'
+          nextModeInput === 'expense'
             ? 'expense'
-            : initialMode === 'transfer' || initialMode === 'split-transfer'
+            : nextModeInput === 'transfer' || nextModeInput === 'split-transfer'
             ? 'transfer'
             : 'income';
 
         setActiveTab(mode);
-        setAmountRupees('');
-        setPurpose('');
+        setAmountRupees(initialPrefill?.amountRupees || '');
+        setPurpose(initialPrefill?.purpose || '');
         setSubmitError(null);
         setDate(formatLocalDateTimeForInput());
 
-        if (mode === 'income') {
+        if (initialPrefill?.category) {
+          setCategory(initialPrefill.category);
+        } else if (mode === 'income') {
           setCategory('Salary');
         } else if (mode === 'expense') {
           setCategory('Groceries');
         }
 
-        // Default primary bucket
+        // Default primary bucket (respecting AI prefill or explicit preselection)
+        const preferredPrimaryId =
+          mode === 'income' ? initialPrefill?.toBucketId : initialPrefill?.fromBucketId;
         const defaultBucket =
-          preselectedBucketId && activeBuckets.some((b) => b.id === preselectedBucketId)
+          preferredPrimaryId && activeBuckets.some((b) => b.id === preferredPrimaryId)
+            ? preferredPrimaryId
+            : preselectedBucketId && activeBuckets.some((b) => b.id === preselectedBucketId)
             ? preselectedBucketId
             : activeBuckets[0]?.id || '';
 
         setSelectedBucketId(defaultBucket);
 
         // Default destination bucket for transfers (must be different)
+        const preferredToId =
+          initialPrefill?.toBucketId &&
+          initialPrefill.toBucketId !== defaultBucket &&
+          activeBuckets.some((b) => b.id === initialPrefill.toBucketId)
+            ? initialPrefill.toBucketId
+            : undefined;
         const diffBucket = activeBuckets.find((b) => b.id !== defaultBucket);
-        setToBucketId(diffBucket ? diffBucket.id : defaultBucket);
+        setToBucketId(preferredToId ?? (diffBucket ? diffBucket.id : defaultBucket));
       }
     }
   }

@@ -15,8 +15,10 @@ import React, { useState, useEffect, useId, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthMe, useBuckets } from '../lib/bucketHooks';
+import { AssistantTransactionPrefill } from '@vault/shared';
 import { ThemeToggle } from './ThemeToggle';
 import { TransactionModal } from './TransactionModal';
+import { VaultAssistantWidget } from './VaultAssistantWidget';
 import {
   BarChart3,
   Layers,
@@ -84,14 +86,18 @@ export function AppNavbar({
   const user = authData?.user;
   const partner = authData?.partner;
 
-  // Built-in quick transaction modal when parent page doesn't manage its own handlers
+  // Built-in quick transaction modal when parent page doesn't manage its own handlers or opened via AI Guide prefill
+  const [assistantTxPrefill, setAssistantTxPrefill] = useState<AssistantTransactionPrefill | null>(null);
   const needsFallbackBuckets = !onOpenIncome || !onOpenExpense || !onOpenTransfer;
-  const { data: bucketsData } = useBuckets(false, { enabled: needsFallbackBuckets });
+  const { data: bucketsData } = useBuckets(false, {
+    enabled: needsFallbackBuckets || Boolean(assistantTxPrefill),
+  });
   const fallbackBuckets = bucketsData?.buckets || [];
   const [fallbackModalOpen, setFallbackModalOpen] = useState(false);
   const [fallbackMode, setFallbackMode] = useState<FallbackModalMode>('expense');
 
   const triggerIncome = () => {
+    setAssistantTxPrefill(null);
     if (onOpenIncome) {
       onOpenIncome();
     } else {
@@ -101,6 +107,7 @@ export function AppNavbar({
   };
 
   const triggerExpense = () => {
+    setAssistantTxPrefill(null);
     if (onOpenExpense) {
       onOpenExpense();
     } else {
@@ -110,6 +117,7 @@ export function AppNavbar({
   };
 
   const triggerTransfer = () => {
+    setAssistantTxPrefill(null);
     if (onOpenTransfer) {
       onOpenTransfer();
     } else {
@@ -613,14 +621,29 @@ export function AppNavbar({
         </>
       )}
 
-      {/* Self-contained Transaction Modal when triggered from other pages */}
-      {needsFallbackBuckets && fallbackModalOpen && (
+      {/* Vault AI Guide Chatbot (for authenticated household members) */}
+      {user && (
+        <VaultAssistantWidget
+          onOpenTransactionPrefill={(prefill) => {
+            setAssistantTxPrefill(prefill);
+            setFallbackMode(prefill.txType);
+            setFallbackModalOpen(true);
+          }}
+        />
+      )}
+
+      {/* Self-contained Transaction Modal when triggered from other pages or AI Guide prefill */}
+      {(needsFallbackBuckets || Boolean(assistantTxPrefill)) && fallbackModalOpen && (
         <TransactionModal
           isOpen={fallbackModalOpen}
-          onClose={() => setFallbackModalOpen(false)}
+          onClose={() => {
+            setFallbackModalOpen(false);
+            setAssistantTxPrefill(null);
+          }}
           buckets={fallbackBuckets}
           initialMode={fallbackMode}
           partnerName={partner?.name}
+          initialPrefill={assistantTxPrefill}
         />
       )}
     </>

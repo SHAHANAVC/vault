@@ -14,6 +14,7 @@ import {
   createPlanSchema,
   CreatePlanInput,
   PlanKind,
+  AssistantPlanPrefill,
   calculateNextDueDate,
   resolvePlanCreationSchedule,
 } from '@vault/shared';
@@ -35,12 +36,13 @@ import {
 interface CreatePlanModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialPrefill?: AssistantPlanPrefill | null;
 }
 
 const EMI_CATEGORIES = ['Loan', 'Personal Loan', 'Vehicle Loan', 'Health Insurance', 'Credit Card EMI'];
 const SAVINGS_CATEGORIES = ['Insurance (LIC)', 'RD', 'Daily Deposit', 'GDS Policy', 'Fixed Savings'];
 
-export function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProps) {
+export function CreatePlanModal({ isOpen, onClose, initialPrefill }: CreatePlanModalProps) {
   const [kind, setKind] = useState<PlanKind>('emi');
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -74,6 +76,52 @@ export function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProps) {
   const [customGoldBucketId, setCustomGoldBucketId] = useState<string | null>(null);
   const [customSavingsBucketId, setCustomSavingsBucketId] = useState<string>('');
   const [visibility, setVisibility] = useState<'shared' | 'private'>('shared');
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+
+  // Sync form defaults or AI guide prefill whenever modal transitions closed -> open
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
+    if (isOpen) {
+      setApiError(null);
+      if (initialPrefill) {
+        setKind(initialPrefill.kind);
+        setName(initialPrefill.name || '');
+        setProviderName(initialPrefill.providerName || '');
+        setCategory(initialPrefill.category || '');
+        setNote('');
+        setJewellerName('');
+        setBonusRupees('');
+        setTotalRupees(initialPrefill.totalRupees || '');
+        setMonthlyRupees(initialPrefill.monthlyRupees || '');
+        setEmiMonthsStr(initialPrefill.kind === 'emi' ? initialPrefill.totalInstallments || '' : '');
+        setTotalInstallmentsStr(
+          initialPrefill.kind !== 'emi' ? initialPrefill.totalInstallments || '20' : '20'
+        );
+        setIsOngoing(Boolean(initialPrefill.isOngoing || initialPrefill.alreadyPaidRupees || initialPrefill.alreadyPaidMonths));
+        setAlreadyPaidRupees(initialPrefill.alreadyPaidRupees || '');
+        setAlreadyPaidMonthsStr(initialPrefill.alreadyPaidMonths || '');
+        setLastPaidDateStr('');
+        setCustomPayBucketId(initialPrefill.payFromBucketId || null);
+      } else {
+        setKind('emi');
+        setName('');
+        setProviderName('');
+        setCategory('');
+        setNote('');
+        setJewellerName('');
+        setBonusRupees('');
+        setTotalRupees('');
+        setMonthlyRupees('');
+        setTotalInstallmentsStr('20');
+        setEmiMonthsStr('');
+        setIsOngoing(false);
+        setAlreadyPaidMonthsStr('');
+        setAlreadyPaidRupees('');
+        setLastPaidDateStr('');
+        setCustomPayBucketId(null);
+      }
+    }
+  }
 
   const payingBuckets = useMemo(() => {
     return buckets.filter((b) => !b.isArchived && (b.type === 'bank' || b.type === 'cash'));
@@ -474,6 +522,15 @@ export function CreatePlanModal({ isOpen, onClose }: CreatePlanModalProps) {
         {/* Scrollable Content */}
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+            {initialPrefill && (
+              <div className="flex items-start gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 text-xs text-foreground">
+                <Sparkles className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  Pre-filled by Vault AI Guide. Please confirm missing amounts (such as Monthly Amount or Due Day) before saving.
+                </span>
+              </div>
+            )}
+
             {/* 4 Kind Selector Tabs */}
             <div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-muted/15 rounded-2xl border border-border/60">

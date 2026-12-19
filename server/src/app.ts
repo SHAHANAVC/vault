@@ -10,6 +10,7 @@ import { bucketRouter } from './routes/bucketRoutes';
 import { transactionRoutes } from './routes/transactionRoutes';
 import { reportRouter, dashboardRouter } from './routes/reportRoutes';
 import { planRoutes } from './routes/planRoutes';
+import { assistantRoutes } from './routes/assistantRoutes';
 import { strictRateLimiter } from './middlewares/rateLimiters';
 
 export const app = express();
@@ -100,4 +101,7 @@ app.use('/api/dashboard', dashboardRouter);
 
 app.use('/plans', planRoutes);
 app.use('/api/plans', planRoutes);
+
+app.use('/assistant', assistantRoutes);
+app.use('/api/assistant', assistantRoutes);
 

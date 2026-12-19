@@ -39,3 +39,17 @@ export const strictRateLimiter = rateLimit({
     message: 'Rate limit exceeded: too many requests',
   },
 });
+
+/**
+ * Rate limiter for the Vault AI Guide endpoint to protect free-tier quota
+ * and guard against accidental spam loops.
+ */
+export const assistantLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: process.env['NODE_ENV'] === 'test' ? 1000 : 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: 'Too many AI Guide requests. Please wait a few minutes and try again.',
+  },
+});
