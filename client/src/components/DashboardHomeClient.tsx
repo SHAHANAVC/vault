@@ -31,6 +31,7 @@ import { AppNavbar } from './AppNavbar';
 import { TransactionModal } from './TransactionModal';
 import { DashboardAlertsBanner } from './DashboardAlertsBanner';
 import { WelcomeGuideView } from './WelcomeGuideView';
+import { RecentActivityCarousel } from './RecentActivityCarousel';
 import {
   Wallet,
   ArrowDownLeft,
@@ -48,7 +49,6 @@ import {
   Search,
   RefreshCw,
   X,
-  Pencil,
   BarChart3,
   Receipt,
   SlidersHorizontal,
@@ -1056,8 +1056,8 @@ export function DashboardHomeClient() {
               </div>
             )}
 
-            {/* Transactions Feed */}
-            <div className="space-y-2.5 pt-1">
+            {/* Transactions Carousel Feed */}
+            <div className="pt-1">
               {txLoading ? (
                 <div className="space-y-2.5 py-2">
                   {[1, 2, 3, 4].map((i) => (
@@ -1091,134 +1091,19 @@ export function DashboardHomeClient() {
                   </div>
                 </div>
               ) : (
-                transactions.map((tx) => {
-                  const isIncome = tx.type === 'income';
-                  const isExpense = tx.type === 'expense';
-                  const isTransfer = tx.type === 'transfer';
-                  const isCreator = tx.createdBy === user?.id;
-                  const isVoided = tx.status === 'voided';
-
-                  const formattedDate = new Date(tx.date).toLocaleDateString('en-IN', {
-                    day: 'numeric',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  });
-
-                  return (
-                    <div
-                      key={tx.id}
-                      className={`p-3 sm:p-3.5 rounded-xl bg-background border border-border flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 transition-colors min-w-0 ${
-                        isVoided ? 'opacity-40 line-through' : 'hover:border-primary/30'
-                      }`}
-                    >
-                      {/* Left: Icon & Details */}
-                      <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                        <div
-                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white shrink-0 ${
-                            isIncome
-                              ? 'bg-emerald-600'
-                              : isExpense
-                              ? 'bg-rose-600'
-                              : 'bg-blue-600'
-                          }`}
-                        >
-                          {isIncome && <ArrowDownLeft className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />}
-                          {isExpense && <ArrowUpRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />}
-                          {isTransfer && <ArrowRightLeft className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />}
-                        </div>
-
-                        <div className="space-y-0.5 min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs font-bold text-foreground break-words">
-                              {tx.category || (isTransfer ? 'Transfer' : 'Transaction')}
-                            </span>
-                            <span
-                              className={`text-[10px] px-1.5 py-0.2 rounded font-semibold shrink-0 ${
-                                isCreator
-                                  ? 'bg-primary/10 text-primary'
-                                  : 'bg-purple-500/10 text-purple-600 dark:text-purple-400'
-                              }`}
-                            >
-                              {isCreator ? 'You' : partner?.name || 'Partner'}
-                            </span>
-                          </div>
-
-                          <p className="text-[11px] text-muted flex items-center gap-x-1.5 gap-y-0.5 flex-wrap">
-                            <span className="whitespace-nowrap">{formattedDate}</span>
-                            <span aria-hidden="true">•</span>
-                            <span className="break-words">
-                              {isIncome && `To: ${tx.toBucketName || 'Account'}`}
-                              {isExpense && `From: ${tx.fromBucketName || 'Account'}`}
-                              {isTransfer &&
-                                `${tx.fromBucketName || 'Account'} → ${tx.toBucketName || 'Account'}`}
-                            </span>
-                          </p>
-
-                          {tx.purpose && (
-                            <p className="text-[11px] text-foreground/80 italic break-words">
-                              &ldquo;{tx.purpose}&rdquo;
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Right: Amount & Creator Edit/Void Actions */}
-                      <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2 shrink-0">
-                        <div className="text-right">
-                          <p
-                            className={`text-xs sm:text-sm font-extrabold font-mono tabular-nums whitespace-nowrap ${
-                              isIncome
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : isExpense
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : 'text-blue-600 dark:text-blue-400'
-                            }`}
-                          >
-                            {isIncome && '+ '}
-                            {isExpense && '- '}
-                            {isTransfer && '⇄ '}
-                            {formatINR(tx.amount)}
-                          </p>
-                          {isVoided && (
-                            <span className="text-[10px] text-rose-500 font-bold uppercase">
-                              Voided
-                            </span>
-                          )}
-                        </div>
-
-                        {isCreator && !isVoided && (
-                          <div className="flex items-center gap-0.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingTx(tx);
-                                setTxModalMode(tx.type as 'income' | 'expense' | 'transfer');
-                                setTxModalOpen(true);
-                              }}
-                              className="p-1.5 rounded-lg text-muted hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-                              title="Edit this entry"
-                              aria-label="Edit transaction"
-                            >
-                              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleVoid(tx.id)}
-                              disabled={voidingId === tx.id}
-                              className="p-1.5 rounded-lg text-muted hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                              title="Void this entry"
-                              aria-label="Void transaction"
-                            >
-                              <X className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
+                <RecentActivityCarousel
+                  transactions={transactions}
+                  currentUserId={user?.id}
+                  partnerName={partner?.name}
+                  voidingId={voidingId}
+                  onEditTransaction={(tx) => {
+                    setEditingTx(tx);
+                    setTxModalMode(tx.type as 'income' | 'expense' | 'transfer');
+                    setTxModalOpen(true);
+                  }}
+                  onVoidTransaction={handleVoid}
+                  resetKey={`${selectedMonth}|${selectedDay}|${filterType}|${filterOwner}|${filterCategory}|${searchQuery}`}
+                />
               )}
             </div>
           </section>

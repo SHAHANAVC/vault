@@ -134,6 +134,28 @@ dialog.vault-ai-dialog[open] {
   }
 }
 
+/* Native CSS Scroll-Snap Carousel (Recent Activity Feed) */
+.vault-carousel-track {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vault-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.vault-carousel-slide {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: center;
+}
+
 /* Viewport-aware popover dropdown anchored to trigger */
 [popover].vault-dropdown-panel {
   border-radius: 1rem;
