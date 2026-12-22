@@ -20,6 +20,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { TransactionModal } from './TransactionModal';
 import { VaultAssistantWidget } from './VaultAssistantWidget';
 import { VaultLogo } from './VaultLogo';
+import { ChangePasswordModal } from './ChangePasswordModal';
 import {
   BarChart3,
   Layers,
@@ -36,6 +37,7 @@ import {
   Home,
   BookOpen,
   ChevronDown,
+  KeyRound,
 } from 'lucide-react';
 
 export interface AppNavbarProps {
@@ -83,6 +85,7 @@ export function AppNavbar({
   const fallbackBuckets = bucketsData?.buckets || [];
   const [fallbackModalOpen, setFallbackModalOpen] = useState(false);
   const [fallbackMode, setFallbackMode] = useState<FallbackModalMode>('expense');
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
   const triggerIncome = () => {
     setAssistantTxPrefill(null);
@@ -345,6 +348,20 @@ export function AppNavbar({
 
                 </nav>
 
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeAccountPopover();
+                      setChangePasswordOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-muted/10 transition-colors cursor-pointer text-left"
+                  >
+                    <KeyRound className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                    <span>Change Password</span>
+                  </button>
+                )}
+
                 {/* Theme & Sign Out */}
                 <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
                   <ThemeToggle />
@@ -455,8 +472,22 @@ export function AppNavbar({
                 })}
               </nav>
 
-              {/* Theme + Sign Out */}
+              {/* Change Password, Theme + Sign Out */}
               <div className="pt-2 border-t border-border/70 space-y-2">
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setChangePasswordOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-foreground hover:bg-muted/10 transition-colors cursor-pointer min-h-[44px]"
+                  >
+                    <KeyRound className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                    <span>Change Password</span>
+                  </button>
+                )}
+
                 <div className="flex items-center justify-between gap-2 px-1">
                   <ThemeToggle />
 
@@ -588,6 +619,14 @@ export function AppNavbar({
             setFallbackMode(prefill.txType);
             setFallbackModalOpen(true);
           }}
+        />
+      )}
+
+      {/* In-App Password Change Modal */}
+      {user && (
+        <ChangePasswordModal
+          isOpen={changePasswordOpen}
+          onClose={() => setChangePasswordOpen(false)}
         />
       )}
 

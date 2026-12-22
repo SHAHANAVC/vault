@@ -58,3 +58,42 @@ export const publicUserSchema = z.object({
 });
 
 export type PublicUser = z.infer<typeof publicUserSchema>;
+
+/**
+ * Forgot Password Request Schema
+ */
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string({ required_error: 'Email is required' })
+    .trim()
+    .toLowerCase()
+    .email('Please provide a valid email address'),
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/**
+ * Reset Password Completion Schema (using one-time email token)
+ */
+export const resetPasswordSchema = z.object({
+  token: z
+    .string({ required_error: 'Reset token is required' })
+    .trim()
+    .min(16, 'Invalid or malformed reset token')
+    .max(256, 'Invalid or malformed reset token'),
+  newPassword: passwordValidation,
+});
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/**
+ * Authenticated In-App Password Change Schema
+ */
+export const changePasswordSchema = z.object({
+  currentPassword: z
+    .string({ required_error: 'Current password is required' })
+    .min(1, 'Current password is required'),
+  newPassword: passwordValidation,
+});
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

@@ -1,12 +1,22 @@
 import { Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { RegisterInput, LoginInput, PublicUser } from '@vault/shared';
+import {
+  RegisterInput,
+  LoginInput,
+  PublicUser,
+  ForgotPasswordInput,
+  ResetPasswordInput,
+  ChangePasswordInput,
+} from '@vault/shared';
 import { User, IUser } from '../models/User';
 import { Household } from '../models/Household';
 import { Invite } from '../models/Invite';
-import { hashToken } from '../utils/crypto';
+import { PasswordResetToken } from '../models/PasswordResetToken';
+import { hashToken, generateInviteToken } from '../utils/crypto';
 import { signJwt } from '../utils/jwt';
 import { runInTransaction } from '../utils/transaction';
+import { EmailSender, EmailService } from './emailService';
+import { AppError, BadRequestError, NotFoundError } from '../utils/errors';
 
 /**
  * BCrypt Cost Factor 12:
@@ -237,5 +247,162 @@ export class AuthService {
       user: toPublicUser(user, partnerId),
       partner: partnerProfile,
     };
+  }
+
+  /**
+   * Resolves a strictly allowlisted frontend origin so forged request Origin
+   * headers can never redirect password reset emails to an external domain.
+   */
+  private static resolveTrustedClientUrl(originHeader?: string): string {
+    const envClientUrl = process.env['CLIENT_URL']?.replace(/\/$/, '');
+    const defaultLocal = 'http://localhost:3000';
+    const allowlist = new Set<string>([defaultLocal, 'http://127.0.0.1:3000']);
+    if (envClientUrl) {
+      allowlist.add(envClientUrl);
+    }
+
+    const candidate = originHeader?.replace(/\/$/, '');
+    if (candidate && allowlist.has(candidate)) {
+      return candidate;
+    }
+
+    return envClientUrl || defaultLocal;
+  }
+
+  /**
+   * Initiates a one-time, 15-minute password reset email via Brevo HTTPS API.
+   * Returns an identical response whether or not the email exists to prevent
+   * account enumeration attacks.
+   */
+  static async requestPasswordReset(
+    input: ForgotPasswordInput,
+    originHeader?: string,
+    emailSenderOverride?: EmailSender
+  ): Promise<{ sent: true }> {
+    const sender = emailSenderOverride ?? EmailService;
+    if (!emailSenderOverride && !EmailService.isConfigured()) {
+      throw new AppError(
+        503,
+        'Email password reset is not configured on the server yet. Ask your household admin to configure Brevo email settings.'
+      );
+    }
+
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    // Preserve uniform timing & response when email is not registered
+    if (!user) {
+      return { sent: true };
+    }
+
+    // Invalidate any older pending reset links for this user
+    await PasswordResetToken.deleteMany({
+      userId: user._id,
+      usedAt: { $exists: false },
+    });
+
+    const { rawToken, tokenHash } = generateInviteToken();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+
+    await PasswordResetToken.create({
+      userId: user._id,
+      tokenHash,
+      expiresAt,
+    });
+
+    const baseUrl = AuthService.resolveTrustedClientUrl(originHeader);
+    const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
+
+    await sender.sendPasswordResetEmail(user.email, user.name, resetUrl);
+    return { sent: true };
+  }
+
+  /**
+   * Checks whether a raw reset token exists, is unused, and has not expired.
+   */
+  static async verifyResetToken(rawToken: string): Promise<{ valid: boolean }> {
+    const cleaned = rawToken.trim();
+    if (cleaned.length < 16) {
+      return { valid: false };
+    }
+
+    const tokenHash = hashToken(cleaned);
+    const doc = await PasswordResetToken.findOne({
+      tokenHash,
+      usedAt: { $exists: false },
+      expiresAt: { $gt: new Date() },
+    })
+      .select('_id')
+      .lean();
+
+    return { valid: Boolean(doc) };
+  }
+
+  /**
+   * Atomically consumes a one-time reset token and updates the user's passwordHash
+   * inside a MongoDB transaction session.
+   */
+  static async resetPasswordWithToken(input: ResetPasswordInput): Promise<void> {
+    const tokenHash = hashToken(input.token);
+    const newHash = await bcrypt.hash(input.newPassword, BCRYPT_SALT_ROUNDS);
+
+    await runInTransaction(async (session) => {
+      const consumedToken = await PasswordResetToken.findOneAndUpdate(
+        {
+          tokenHash,
+          usedAt: { $exists: false },
+          expiresAt: { $gt: new Date() },
+        },
+        {
+          $set: { usedAt: new Date() },
+        },
+        {
+          returnDocument: 'after',
+          session: session ?? undefined,
+        }
+      );
+
+      if (!consumedToken) {
+        throw new BadRequestError(
+          'This reset link is invalid or has expired. Please request a new password reset email.'
+        );
+      }
+
+      const updatedUser = await User.findByIdAndUpdate(
+        consumedToken.userId,
+        {
+          $set: { passwordHash: newHash },
+        },
+        {
+          returnDocument: 'after',
+          session: session ?? undefined,
+        }
+      );
+
+      if (!updatedUser) {
+        throw new NotFoundError('User account no longer exists');
+      }
+    });
+  }
+
+  /**
+   * Updates the authenticated user's password after verifying their current password.
+   */
+  static async changePassword(
+    userId: string,
+    input: ChangePasswordInput
+  ): Promise<void> {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new NotFoundError('User not found');
+    }
+
+    const matches = await bcrypt.compare(input.currentPassword, user.passwordHash);
+    if (!matches) {
+      throw new AppError(401, 'Current password is incorrect');
+    }
+
+    user.passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_SALT_ROUNDS);
+    await user.save();
   }
 }

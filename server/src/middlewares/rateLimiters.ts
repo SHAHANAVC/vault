@@ -41,6 +41,20 @@ export const strictRateLimiter = rateLimit({
 });
 
 /**
+ * Strict rate limiter for email password resets & one-time reset token submissions
+ * to protect Brevo quota and prevent token brute-forcing.
+ */
+export const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: process.env['NODE_ENV'] === 'test' ? 1000 : 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: 'Too many password reset attempts. Please wait 15 minutes before trying again.',
+  },
+});
+
+/**
  * Rate limiter for the Vault AI Guide endpoint to protect free-tier quota
  * and guard against accidental spam loops.
  */

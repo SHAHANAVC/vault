@@ -1,4 +1,11 @@
-import { registerSchema, loginSchema, publicUserSchema } from '../user';
+import {
+  registerSchema,
+  loginSchema,
+  publicUserSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  changePasswordSchema,
+} from '../user';
 
 describe('User & Auth Schemas', () => {
   describe('registerSchema', () => {
@@ -85,6 +92,53 @@ describe('User & Auth Schemas', () => {
         createdAt: '2026-10-06T14:30:00.000Z',
       };
       expect(publicUserSchema.safeParse(user).success).toBe(true);
+    });
+  });
+
+  describe('password reset & change schemas', () => {
+    it('normalizes email in forgotPasswordSchema', () => {
+      const parsed = forgotPasswordSchema.safeParse({ email: '  ASHIQUE@Example.com ' });
+      expect(parsed.success).toBe(true);
+      if (parsed.success) {
+        expect(parsed.data.email).toBe('ashique@example.com');
+      }
+    });
+
+    it('enforces token length and password rules in resetPasswordSchema & changePasswordSchema', () => {
+      expect(
+        resetPasswordSchema.safeParse({
+          token: 'short',
+          newPassword: 'Password123',
+        }).success
+      ).toBe(false);
+
+      expect(
+        resetPasswordSchema.safeParse({
+          token: 'a'.repeat(64),
+          newPassword: '12345',
+        }).success
+      ).toBe(false);
+
+      expect(
+        resetPasswordSchema.safeParse({
+          token: 'a'.repeat(64),
+          newPassword: 'NewPassword123',
+        }).success
+      ).toBe(true);
+
+      expect(
+        changePasswordSchema.safeParse({
+          currentPassword: '',
+          newPassword: 'NewPassword123',
+        }).success
+      ).toBe(false);
+
+      expect(
+        changePasswordSchema.safeParse({
+          currentPassword: 'OldPassword1',
+          newPassword: 'NewPassword123',
+        }).success
+      ).toBe(true);
     });
   });
 });
