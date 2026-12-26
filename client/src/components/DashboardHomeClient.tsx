@@ -32,6 +32,7 @@ import { TransactionModal } from './TransactionModal';
 import { DashboardAlertsBanner } from './DashboardAlertsBanner';
 import { WelcomeGuideView } from './WelcomeGuideView';
 import { RecentActivityCarousel } from './RecentActivityCarousel';
+import { HomeCashFlowChart } from './HomeCashFlowChart';
 import {
   Wallet,
   ArrowDownLeft,
@@ -247,6 +248,7 @@ export function DashboardHomeClient() {
   const [editingTx, setEditingTx] = useState<PublicTransaction | null>(null);
 
   // Partner Invite Modal State
+  const [accountTab, setAccountTab] = useState<'mine' | 'shared'>('mine');
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [activeInvite, setActiveInvite] = useState<ActiveInvite | null>(null);
   const [generatingInvite, setGeneratingInvite] = useState(false);
@@ -663,22 +665,22 @@ export function DashboardHomeClient() {
         )}
 
         {/* ========================================================
-            LAPTOP BENTO WORKSPACE: 5/7 SPLIT (STACKED ON MOBILE)
+            BALANCED LAPTOP BENTO WORKSPACE: 5/7 SPLIT (STACKED ON MOBILE)
            ======================================================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT COLUMN (lg: 5 cols): Accounts & Balances + Spending by Category */}
+          {/* LEFT COLUMN (lg: 5 cols): Tabbed Accounts + Spending by Category */}
           <div className="lg:col-span-5 space-y-5 min-w-0">
-            {/* ACCOUNTS & BALANCES */}
-            <section className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 min-w-0">
+            {/* ACCOUNTS & BALANCES (Mine vs Shared Tabbed to keep height balanced) */}
+            <section className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5 min-w-0">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="min-w-0">
                   <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
                     <Wallet className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                    <span>My Accounts</span>
+                    <span>Accounts</span>
                   </h2>
                   <p className="text-[11px] text-muted mt-0.5">
                     Spendable {formatINR(myLiquidTotal)}
-                    {myLockedSavingsTotal > 0 ? ` • Saved/Locked ${formatINR(myLockedSavingsTotal)}` : ''}
+                    {myLockedSavingsTotal > 0 ? ` • Locked ${formatINR(myLockedSavingsTotal)}` : ''}
                   </p>
                 </div>
                 <Link
@@ -689,128 +691,152 @@ export function DashboardHomeClient() {
                 </Link>
               </div>
 
-              {/* My Accounts List */}
-              <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted block">
-                  My Accounts ({myBuckets.length})
-                </span>
-
-                {myBuckets.length === 0 ? (
-                  <div className="p-4 rounded-xl border border-dashed border-border text-center text-xs text-muted space-y-2">
-                    <p>No active accounts yet.</p>
-                    <Link
-                      href="/buckets"
-                      className="inline-flex items-center gap-1 text-primary font-semibold hover:underline"
-                    >
-                      + Create Account
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {myBuckets.map((b) => {
-                      const badge = getBucketTypeBadge(b.type);
-                      return (
-                        <div
-                          key={b.id}
-                          className="p-3 rounded-xl bg-background border border-border flex items-center justify-between gap-2.5 min-w-0 hover:border-primary/40 transition-colors"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <span className="text-xl shrink-0" aria-hidden="true">
-                              {getBucketIcon(b.type)}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-xs font-bold text-foreground truncate" title={b.name}>
-                                {b.name}
-                              </h3>
-                              <span className={`inline-block mt-0.5 text-[10px] px-1.5 py-0.2 rounded font-semibold ${badge.bg}`}>
-                                {badge.label}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <p className="text-xs sm:text-sm font-extrabold text-foreground font-mono tabular-nums whitespace-nowrap mr-1">
-                              {formatINR(b.balance)}
-                            </p>
-
-                            <button
-                              type="button"
-                              onClick={() => handleOpenTransfer(b.id)}
-                              className="p-1.5 rounded-lg bg-muted/10 hover:bg-muted/20 text-muted hover:text-foreground transition-colors cursor-pointer"
-                              title={`Transfer from/to ${b.name}`}
-                              aria-label={`Transfer from or to ${b.name}`}
-                            >
-                              <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenIncome(b.id)}
-                              className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer"
-                              title={`Deposit to ${b.name}`}
-                              aria-label={`Deposit income to ${b.name}`}
-                            >
-                              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Partner & Shared Accounts List */}
               {partnerBuckets.length > 0 && (
-                <div className="space-y-2 pt-3 border-t border-border">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">Shared ({partner?.name || 'Partner'})</span>
-                  </span>
-                  <div className="space-y-2">
-                    {partnerBuckets.map((b) => {
-                      const badge = getBucketTypeBadge(b.type);
-                      return (
-                        <div
-                          key={b.id}
-                          className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/20 flex items-center justify-between gap-2.5 min-w-0"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <span className="text-xl shrink-0" aria-hidden="true">
-                              {getBucketIcon(b.type)}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-xs font-bold text-foreground truncate" title={b.name}>
-                                {b.name}
-                              </h3>
-                              <div className="flex items-center gap-1 flex-wrap mt-0.5">
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold">
-                                  Shared
-                                </span>
-                                <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${badge.bg}`}>
+                <div
+                  role="tablist"
+                  aria-label="Account ownership filter"
+                  className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-background border border-border"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={accountTab === 'mine'}
+                    onClick={() => setAccountTab('mine')}
+                    className={`py-1.5 px-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer truncate ${
+                      accountTab === 'mine'
+                        ? 'bg-primary text-white shadow-2xs'
+                        : 'text-muted hover:text-foreground'
+                    }`}
+                  >
+                    Mine ({myBuckets.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={accountTab === 'shared'}
+                    onClick={() => setAccountTab('shared')}
+                    className={`py-1.5 px-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer truncate ${
+                      accountTab === 'shared'
+                        ? 'bg-purple-600 text-white shadow-2xs'
+                        : 'text-muted hover:text-foreground'
+                    }`}
+                  >
+                    {partner?.name ? `${partner.name}’s` : 'Shared'} ({partnerBuckets.length})
+                  </button>
+                </div>
+              )}
+
+              {/* Tabbed Accounts List */}
+              {accountTab === 'mine' || partnerBuckets.length === 0 ? (
+                <div className="space-y-2">
+                  {myBuckets.length === 0 ? (
+                    <div className="p-4 rounded-xl border border-dashed border-border text-center text-xs text-muted space-y-2">
+                      <p>No active accounts yet.</p>
+                      <Link
+                        href="/buckets"
+                        className="inline-flex items-center gap-1 text-primary font-semibold hover:underline"
+                      >
+                        + Create Account
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-[330px] overflow-y-auto overscroll-contain pr-0.5">
+                      {myBuckets.map((b) => {
+                        const badge = getBucketTypeBadge(b.type);
+                        return (
+                          <div
+                            key={b.id}
+                            className="p-2.5 sm:p-3 rounded-xl bg-background border border-border flex items-center justify-between gap-2.5 min-w-0 hover:border-primary/40 transition-colors"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                              <span className="text-xl shrink-0" aria-hidden="true">
+                                {getBucketIcon(b.type)}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <h3 className="text-xs font-bold text-foreground truncate" title={b.name}>
+                                  {b.name}
+                                </h3>
+                                <span className={`inline-block mt-0.5 text-[10px] px-1.5 py-0.2 rounded font-semibold ${badge.bg}`}>
                                   {badge.label}
                                 </span>
                               </div>
                             </div>
-                          </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <p className="text-xs sm:text-sm font-extrabold text-foreground font-mono tabular-nums whitespace-nowrap mr-1">
-                              {formatINR(b.balance)}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenTransfer(b.id)}
-                              className="p-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 transition-colors cursor-pointer"
-                              title={`Transfer to/from ${b.name}`}
-                              aria-label={`Transfer with ${b.name}`}
-                            >
-                              <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <p className="text-xs sm:text-sm font-extrabold text-foreground font-mono tabular-nums whitespace-nowrap mr-1">
+                                {formatINR(b.balance)}
+                              </p>
+
+                              <button
+                                type="button"
+                                onClick={() => handleOpenTransfer(b.id)}
+                                className="p-1.5 rounded-lg bg-muted/10 hover:bg-muted/20 text-muted hover:text-foreground transition-colors cursor-pointer"
+                                title={`Transfer from/to ${b.name}`}
+                                aria-label={`Transfer from or to ${b.name}`}
+                              >
+                                <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenIncome(b.id)}
+                                className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-colors cursor-pointer"
+                                title={`Deposit to ${b.name}`}
+                                aria-label={`Deposit income to ${b.name}`}
+                              >
+                                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-[330px] overflow-y-auto overscroll-contain pr-0.5">
+                  {partnerBuckets.map((b) => {
+                    const badge = getBucketTypeBadge(b.type);
+                    return (
+                      <div
+                        key={b.id}
+                        className="p-2.5 sm:p-3 rounded-xl bg-purple-500/5 border border-purple-500/20 flex items-center justify-between gap-2.5 min-w-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <span className="text-xl shrink-0" aria-hidden="true">
+                            {getBucketIcon(b.type)}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-xs font-bold text-foreground truncate" title={b.name}>
+                              {b.name}
+                            </h3>
+                            <div className="flex items-center gap-1 flex-wrap mt-0.5">
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold">
+                                Shared
+                              </span>
+                              <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${badge.bg}`}>
+                                {badge.label}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <p className="text-xs sm:text-sm font-extrabold text-foreground font-mono tabular-nums whitespace-nowrap mr-1">
+                            {formatINR(b.balance)}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenTransfer(b.id)}
+                            className="p-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 transition-colors cursor-pointer"
+                            title={`Transfer to/from ${b.name}`}
+                            aria-label={`Transfer with ${b.name}`}
+                          >
+                            <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -899,8 +925,9 @@ export function DashboardHomeClient() {
             </section>
           </div>
 
-          {/* RIGHT COLUMN (lg: 7 cols): CLEAN RECENT ACTIVITY FEED */}
-          <section className="lg:col-span-7 bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 min-w-0">
+          {/* RIGHT COLUMN (lg: 7 cols): Recent Activity Carousel + Cash Flow Graph */}
+          <div className="lg:col-span-7 space-y-5 min-w-0">
+            <section className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 min-w-0">
             {/* Calm Header: Title + See All Link + Collapsible Filters */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
               <div className="min-w-0">
@@ -1107,6 +1134,9 @@ export function DashboardHomeClient() {
               )}
             </div>
           </section>
+
+            <HomeCashFlowChart />
+          </div>
         </div>
       </main>
 
